@@ -186,7 +186,7 @@ lib/
 
 - O front não fala com o Notion: nenhuma chave ou chamada direta ao Notion fora do `notion_api`.
 - Só `services/api.js` conhece `fetch` para a API; pages não fazem `fetch` cru — **exceção conhecida**: `pages/status.js` chama `/api/entertainment/all` com `fetch` direto (duplicação de camada, pendência).
-- Toda escrita passa por `auth_request()`; o guard de UI é conforto, a segurança decide no `requireAuth` do backend.
+- Toda escrita passa por `auth_request()`; o guard de UI é conforto, a segurança decide no `require_auth` do backend.
 - `views/` são funções puras (sem fetch, sem estado); `pages/` orquestram. Ações de botões são disparadas **pelo id**: a view escreve só `id="..."` no botão e a page (ou o `main.js` nas globais) registra a função em `actions.js` (`register_action(id, handler)`); um listener delegado faz o dispatch.
 - Dado interpolado em template literal **sempre** passa por `escape_html()`.
 - Sem dependência nova sem combinar (hoje: Alpine + Tailwind; html2canvas por CDN).

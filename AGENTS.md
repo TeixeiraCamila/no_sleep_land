@@ -114,7 +114,7 @@ Router → Pages (fetch + state) → Views (render HTML) → DOM
                   notion_api → Notion CMS
 ```
 
-> **Auth:** as escritas enviam `Authorization: Bearer <token>`, que o backend valida via `requireAuth` (`401` sem token válido). O modo visitante não tem token: lê, mas não escreve.
+> **Auth:** as escritas enviam `Authorization: Bearer <token>`, que o backend valida via `require_auth` (`401` sem token válido). O modo visitante não tem token: lê, mas não escreve.
 
 ## Docs
 

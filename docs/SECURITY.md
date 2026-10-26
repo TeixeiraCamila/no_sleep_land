@@ -51,7 +51,7 @@ Permissions:
 
 Authorization must be enforced server-side:
 
-Sim: a autoridade é o `requireAuth` do backend; os guards do front são conforto de navegação.
+Sim: a autoridade é o `require_auth` do backend; os guards do front são conforto de navegação.
 
 ---
 

@@ -172,7 +172,7 @@ Sensitive fields:
 
 Protection:
 
-- Acesso só pela API com integration key no servidor; escritas exigem Bearer (`requireAuth`), leituras são públicas por decisão de produto (ver `SECURITY.md`).
+- Acesso só pela API com integration key no servidor; escritas exigem Bearer (`require_auth`), leituras são públicas por decisão de produto (ver `SECURITY.md`).
 - O backend não loga payload de escrita; stack vai só para `console.error`.
 
 Retention / Deletion:

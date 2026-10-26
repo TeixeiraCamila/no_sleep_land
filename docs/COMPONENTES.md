@@ -35,7 +35,7 @@ hashchange → Router → Page (fetch + state) → View (template literal) → D
                           ↕
                   services/api.js (Fetch API)
                           ↕
-                  Backend API (backend__final) → Notion CMS
+                  Backend API (notion_api) → Notion CMS
 ```
 
 ---

@@ -6,7 +6,7 @@ SPA para gerenciamento de entretenimento: filmes, séries, animes, dramas e outr
 
 Aplicação frontend sem framework (Vanilla JS) construída para gerenciar uma coleção pessoal de entretenimento. Os dados são persistidos no Notion via API própria. Inclui listagem com busca e filtros, quadro Kanban por status, formulário completo com autocomplete e preview de capa, e autenticação simples por usuário do Notion.
 
-Consome a API do backend em `backend__final`, domínio **Entertainment**.
+Consome a API do backend em `notion_api`, domínio **Entertainment**.
 
 ## Tecnologias
 
@@ -152,7 +152,7 @@ Router → Pages (fetch + state) → Views (render HTML) → DOM
 
 ## Consumo de API
 
-A aplicação consome os seguintes endpoints do backend `backend__final`:
+A aplicação consome os seguintes endpoints do backend `notion_api`:
 
 | Endpoint | Uso |
 |----------|-----|

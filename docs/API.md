@@ -33,7 +33,7 @@ Endpoints **disponíveis na API sem uso no front**:
 - `PATCH /api/entertainment/:id/status` — troca dedicada de status (o front usa o `PATCH /:id` do form; ver §4).
 - `GET /api/entertainment/finished-this-year?year=AAAA` — itens com `date.end` no ano; nenhum frontend do workspace consome.
 
-Endpoints que **não existem mais**: `GET /api/users` — removido por segurança (exibia emails do workspace); chamada cai no 404 global. O `AGENTS.md` da raiz já registra a remoção; o README raiz do workspace ainda a cita (resíduo desatualizado).
+Endpoints que **não existem mais**: `GET /api/users` — removido por segurança (exibia emails do workspace); chamada cai no 404 global. O `AGENTS.md` da raiz já registra a remoção; o README raiz do workspace foi corrigido (citava a rota como resíduo desatualizado).
 
 ---
 
@@ -200,6 +200,8 @@ Exceções conhecidas:
 ---
 
 ## 5. Quando a API muda
+
+Fonte da verdade do contrato: `notion_api/docs/api-reference.md`. Checklist de propagação para os 5 repositórios: `notion_api/docs/atualizar-documentacao.md`.
 
 | Mudança | Atualizar |
 |---|---|
