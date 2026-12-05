@@ -60,7 +60,7 @@ Não contradizer esses documentos sem antes **identificar o conflito** (seção 
 - Seguir `CODE_STYLE.md` + raiz (`snake_case` próprio, comentários pt-BR; UI em inglês na sidebar/form/detalhe e pt-BR no restante — ver `DESIGN_SYSTEM.md` §2).
 - **Não inventar requisito de negócio** — se não está documentado, perguntar.
 - Sem dependência nova sem combinar; sem mudança não relacionada.
-- Respeitar gotchas documentados: filtros `studios`/`tags` são AND; `type` não filtra server-side; `/all` descarta "Sem título"; `PATCH /:id/status` e `/finished-this-year` existem mas o front não usa; `Quest`/`Progress` têm armadilha de mapper.
+- Respeitar gotchas documentados: filtros `studios`/`tags` são AND; `type` não filtra server-side; `/all` descarta "Sem título"; `PATCH /:id/status` existe mas o front não usa; `Quest`/`Progress` têm armadilha de mapper.
 
 ---
 

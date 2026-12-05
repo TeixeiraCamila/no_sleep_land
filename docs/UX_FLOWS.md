@@ -24,10 +24,14 @@ Rota desconhecida:
 Rota: `#/login`.
 
 1. Já logado → a própria tela mostra "Você já está logado" + botões "Ver Lista"/"Sair".
-2. Preenche **Email** e **Código de acesso** (`required`, `autoComplete` correto).
-3. Submit vazio → "Preencha email e código para entrar."
-4. `auth_api.login(email, codigo)` → `POST /api/auth/login` → `{ token, user }` → `start_session()` grava `SESSION_TOKEN` + `SESSION_USER` → `#/list`.
-5. Erro → mensagem do backend na caixa `role="alert"` (ex.: **"O código não confere."** — rotas `/api/auth/*` ficam fora do redirete automático de 401).
+2. Tela inicial: loader só com o spinner; ao terminar a animação, desce sozinho para o interlúdio.
+3. Interlúdio (`#login-interlude-screen`): o texto aparece palavra por palavra conforme o scroll (GSAP); só com o texto inteiro visível o próximo scroll desce para a tela de frase. Busca `GET /api/entertainment/finished-this-year?year=<ano>&pageSize=10` e deixa um rastro de pôsteres **oficiais** aleatórios seguindo o cursor (desktop), com a dica "Move the mouse and see what happens.".
+4. Tela de frase (`#login-phrase-screen`): faixa no canto inferior com todas as frases de `RANDOM_PHRASES` correndo da direita para a esquerda em loop (GSAP); scroll/toque/setas descem para a escolha.
+5. Escolha de acesso (`.login__page`): **Visitante** ou **Responsável** (formulário).
+6. Preenche **Email** e **Código de acesso** (`required`, `autoComplete` correto).
+7. Submit vazio → "Preencha email e código para entrar."
+8. `auth_api.login(email, codigo)` → `POST /api/auth/login` → `{ token, user }` → `start_session()` grava `SESSION_TOKEN` + `SESSION_USER` → `#/list`.
+9. Erro → mensagem do backend na caixa `role="alert"` (ex.: **"O código não confere."** — rotas `/api/auth/*` ficam fora do redirete automático de 401).
 
 Sucesso: entra na Lista com sidebar completa (+ Adicionar visível).
 

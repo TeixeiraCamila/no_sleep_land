@@ -149,6 +149,19 @@ export const entertainment_api = {
     return Array.isArray(res?.data) ? res.data : [];
   },
 
+  // Itens finalizados num ano (envelope {results,...}); paginação por offset
+  finished_this_year: async ({ year, pageSize, startCursor } = {}) => {
+    const search_params = new URLSearchParams();
+    if (year) search_params.set("year", String(year));
+    if (pageSize) search_params.set("pageSize", String(pageSize));
+    if (startCursor) search_params.set("startCursor", startCursor);
+
+    const query_string = search_params.toString();
+    return request(
+      `/api/entertainment/finished-this-year${query_string ? `?${query_string}` : ""}`,
+    );
+  },
+
   // Busca item individual por ID
   get: async (id) => {
     return request(`/api/entertainment/${id}`);

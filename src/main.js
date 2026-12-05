@@ -3,7 +3,6 @@
 import "./assets/style/style.css";
 
 import { handle_logout } from "./store.js";
-import { handle_guest_login } from "./pages/login.js";
 import { init_router, register_pages } from "./router.js";
 import { init_actions, register_action } from "./actions.js";
 import { init_toggle_sidebar } from "./components/sidebar.js";
@@ -27,7 +26,6 @@ import { compress_image } from "./utils/images.js";
 // Ações globais de botões: id no template → função no registry (despacho em init_actions)
 register_action("sidebar-logout", handle_logout);
 register_action("login-logout", handle_logout);
-register_action("login-guest", handle_guest_login);
 
 // Preview de capa por URL com validação e fallback em caso de erro
 window.handle_cover_preview = function (url) {

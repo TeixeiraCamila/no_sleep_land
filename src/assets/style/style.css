@@ -10,6 +10,14 @@ body {
   margin: 0;
 }
 
+/* Login: tipografia Inconsolata em todas as etapas da página */
+#login-loader,
+#login-phrase-screen,
+#login-interlude-screen,
+.login__page {
+  font-family: "Inconsolata", ui-monospace, monospace;
+}
+
 .content-container {
   position: relative;
   min-height: 100vh;

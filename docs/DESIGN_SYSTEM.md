@@ -82,6 +82,10 @@ Sem token próprio: erro é texto/mensagem (`alert()`, `role="alert"` no login, 
 
 Fonte do sistema: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, …` (`style.css`, `body`).
 
+#### Fonte do login:
+
+`Inconsolata` (Google Fonts, carregada no `index.html`), aplicada em `#login-loader`, `#login-phrase-screen`, `#login-interlude-screen` e `.login__page` (`style.css`).
+
 #### Fontes Bebas Neue + Inter:
 
 Carregadas no `index.html`, mas usadas **só pelo Poster Maker** (`.poster__title` = Bebas; `.poster-maker` = Inter). O `AGENTS.md`/README dizem "fontes Bebas Neue + Inter" — divergência conhecida: o app em si usa a fonte do sistema.

@@ -20,6 +20,7 @@ Autenticação:
 |---|---|---|---|
 | GET | `/api/entertainment?pageSize&startCursor&search&status&studios&tags` | 🔓 | Lista (`pageSize: 24`), Watch Next (`status=Plan to watch`), Ghibli (`studios=Ghibli`, `pageSize: 100`) |
 | GET | `/api/entertainment/all` | 🔓 | Kanban (`pages/status.js`), noCover |
+| GET | `/api/entertainment/finished-this-year?year&pageSize` | 🔓 | Tela intermediária do login: capa aleatória do ano seguindo o cursor (`pages/login.js`) |
 | GET | `/api/entertainment/options` | 🔓 | Form e Kanban (opções de Status/Type/…) |
 | GET | `/api/entertainment/:id` | 🔓 | Detalhe e edição |
 | POST | `/api/entertainment` | 🔒 | Criar item (`pages/form.js`) |
@@ -31,7 +32,6 @@ Autenticação:
 Endpoints **disponíveis na API sem uso no front**:
 
 - `PATCH /api/entertainment/:id/status` — troca dedicada de status (o front usa o `PATCH /:id` do form; ver §4).
-- `GET /api/entertainment/finished-this-year?year=AAAA` — itens com `date.end` no ano; nenhum frontend do workspace consome.
 
 Endpoints que **não existem mais**: `GET /api/users` — removido por segurança (exibia emails do workspace); chamada cai no 404 global. O `AGENTS.md` da raiz já registra a remoção; o README raiz do workspace foi corrigido (citava a rota como resíduo desatualizado).
 
