@@ -2,7 +2,7 @@
 // Dependências: itemCard.js para cards, content.js para layout base, html/date/episodes para detalhes
 import { render_main } from "./content.js";
 import { render_item_card } from "../components/itemCard.js";
-import { escape_html } from "../utils/html.js";
+import { escape_html, poster_url } from "../utils/html.js";
 import { format_date } from "../utils/date.js";
 import { render_episodes } from "../utils/episodes.js";
 
@@ -14,7 +14,7 @@ export function render_watch_next(logged_in) {
       <div class="modal-content border border-zinc-700">
         <div class="flex justify-between items-center mb-4">
           <button id="btn-close-random-modal"
-            class="text-zinc-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            class="text-zinc-400 hover:text-[#F5F2ED] text-2xl leading-none cursor-pointer">&times;</button>
         </div>
         <div id="random-modal-body"></div>
       </div>
@@ -28,7 +28,7 @@ export function render_watch_next_items(items, pagination) {
     ? `<div class="w-full flex justify-center mb-6">
         <button id="btn-random-watch-next"
           class="px-6 py-3 bg-zinc-800 text-zinc-300 border border-zinc-700
-                 hover:bg-zinc-700 hover:text-white cursor-pointer transition-all">
+                 hover:bg-zinc-700 hover:text-[#F5F2ED] cursor-pointer transition-all">
         Decida por mim! 🎲
         </button>
        </div>`
@@ -40,7 +40,7 @@ export function render_watch_next_items(items, pagination) {
     ? `<div class="w-full flex justify-center mt-8">
         <button id="load-more-watch-next"
           class="px-6 py-3 bg-zinc-800 text-zinc-300 border border-zinc-700
-                 hover:bg-zinc-700 hover:text-white cursor-pointer transition-all">
+                 hover:bg-zinc-700 hover:text-[#F5F2ED] cursor-pointer transition-all">
           Carregar mais
         </button>
       </div>`
@@ -62,9 +62,9 @@ export function render_random_item(item) {
 
   return `
     <div class="flex flex-col gap-4" onclick="window.location.hash = '/detail/${item.id}'">
-      ${item.coverUrl
+      ${poster_url(item)
       ? `<div class="w-full max-h-64 overflow-hidden rounded flex justify-center cursor-pointer" >
-            <img src="${escape_html(item.coverUrl)}" alt="Capa" class="h-64 object-contain" />
+            <img src="${escape_html(poster_url(item))}" alt="Capa" class="h-64 object-contain" />
           </div>`
       : ""}
       <h3 class="text-2xl font-bold text-center">${escape_html(item.name)}</h3>

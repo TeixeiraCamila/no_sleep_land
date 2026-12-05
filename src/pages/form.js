@@ -143,9 +143,11 @@ export async function render_form_page() {
         }
       });
 
-      // Extrai cover URL do input separadamente
-      const cover_url = form_data.get("coverUrl");
-      if (cover_url) data.coverUrl = cover_url;
+      // Extrai pôsteres do formulário: myPoster é a 1ª e oficialPoster a 2ª URL
+      const my_poster = form_data.get("myPoster")?.trim();
+      const official_poster = form_data.get("oficialPoster")?.trim();
+      const posters = [my_poster, official_poster].filter(Boolean);
+      if (posters.length) data.myPoster = posters;
 
       // Extrai arrays multi-select (studios, tags) do formulário
       const studios = form_data.getAll("studios");

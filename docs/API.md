@@ -71,7 +71,7 @@ Response `200`:
   "data": [
     { "id": "3f0c7a2b-…", "name": "O Grinch", "status": "Plan to watch",
       "type": "FILMES", "episodes": 1, "episodesSeen": 1,
-      "tags": ["Christmas"], "coverUrl": "https://…",
+      "tags": ["Christmas"], "myPoster": "https://…", "oficialPoster": "https://…",
       "date": { "start": "2025-12-01", "end": "2025-12-25" },
       "studios": ["…"], "rating": "⭐️⭐️", "nacionalidade": "🇺🇸 USA",
       "createdTime": "…", "lastEditedTime": "…" }
@@ -82,7 +82,7 @@ Response `200`:
 
 Notas:
 
-- Campos vazios **não aparecem** no JSON (sem `coverUrl` ⇒ sem a chave; `[]` some).
+- Campos vazios **não aparecem** no JSON (sem `myPoster` ⇒ sem a chave; `[]` some).
 - Sem `sort` configurado → ordem padrão do Notion.
 - `search` → `Name contains` (server-side).
 
@@ -120,7 +120,7 @@ Response `200`: **DTO puro** (sem envelope). Id inexistente → `404` "Entreteni
   "rating": "⭐️⭐️⭐️", "obs": "Justifique da nota…", "date": { "start": "2026-01-10", "end": null },
   "nacionalidade": "🇯🇵 Japan", "episodesSeen": "5", "episodes": "12",
   "plot": "Sinopse vinda da OMDB…",
-  "coverUrl": "https://…", "studios": ["MAPPA"], "tags": ["Action"] }
+  "myPoster": ["https://…", "https://…"], "studios": ["MAPPA"], "tags": ["Action"] }
 ```
 
 Notas: `name` é obrigatório (`Nome é obrigatório`); `episodes*` podem chegar como string (pré-processador converte; `''` → `null`); `date` aceita `{start, end}` ou string; campos desconhecidos são descartados.

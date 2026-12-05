@@ -24,7 +24,7 @@ Functions / variables / parameters / handlers:
 Exceptions (seguem o ecossistema, não converter):
 
 - APIs e globals: `Alpine.start()`, `localStorage`, `window.location.hash`.
-- Campos de payload/Notion: `dateStart`, `episodesSeen`, `coverUrl`, `studios`, `tags`.
+- Campos de payload/Notion: `dateStart`, `episodesSeen`, `myPoster`, `oficialPoster`, `studios`, `tags`.
 - Ids de DOM e data-attributes: `load-more`, `sidebar-search-input`, `data-status`.
 - Estado do store: `state.items`, `state.pagination`, `state.status_filter` (chave em camelCase do template, valor snake_case).
 

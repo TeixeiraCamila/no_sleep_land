@@ -2,13 +2,14 @@
 // Dependências: itemCard.js para cards, content.js para layout base
 import { render_main } from "./content.js";
 import { render_item_card } from "../components/itemCard.js";
+import { poster_url } from "../utils/html.js";
 
 export function render_no_cover(logged_in) {
   return render_main(logged_in, "noCover", "noCover-container");
 }
 
 export function render_no_cover_items(items) {
-  const noCover = items.filter((item) => !item.coverUrl);
+  const noCover = items.filter((item) => !poster_url(item));
   const content = noCover.map((item) => render_item_card(item)).join("");
   return `<div class="noCover__grid flex flex-wrap gap-8">${content}</div>`;
 }

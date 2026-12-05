@@ -39,6 +39,19 @@ window.handle_cover_preview = function (url) {
   }
 };
 
+// Preview do pôster oficial por URL, mesmo padrão do preview da capa
+window.handle_official_poster_preview = function (url) {
+  const preview = document.getElementById("official-poster-preview");
+  if (!preview) return;
+  if (url) {
+    preview.innerHTML = `<img src="${escape_html(url)}" alt="Official poster preview" class="max-w-xs rounded border border-gray-700" onerror="this.parentElement.innerHTML='<span class=\\'text-red-500\\'>Invalid URL</span>'" />`;
+    preview.classList.remove("hidden");
+  } else {
+    preview.innerHTML = "";
+    preview.classList.add("hidden");
+  }
+};
+
 // Upload de imagem: comprime para base64 e preenche campo oculto
 window.handle_cover_upload = async function (event) {
   const file = event.target.files[0];

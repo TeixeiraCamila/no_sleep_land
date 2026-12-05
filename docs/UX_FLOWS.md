@@ -86,9 +86,9 @@ Vazio: "Nenhum entretenimento encontrado."
    - Status `Watching` e `Done` (`x-show`) **mostram** Episódios Assistidos (continua escondido para tipo `Filme`; valores são preservados ao esconder — `x-show` não remove do `FormData`).
    - Start Date e End Date ficam **sempre visíveis** (sem `x-show`), em qualquer status.
 4. Autocomplete múltiplo para **Estúdios/Streaming** e **Gêneros/Tags** (dropdown filtra, "+ Adicionar" cria valor novo; tags em `<input type="hidden">` no FormData).
-5. Preview de capa por URL (`handle_cover_preview`; URL inválida → "URL inválida" + fallback); na edição o campo inicia preenchido com a capa existente.
+5. Preview dos pôsteres por URL (`handle_cover_preview` / `handle_official_poster_preview`; URL inválida → "URL inválida" + fallback); na edição os campos iniciam preenchidos com `myPoster` e `oficialPoster`.
 6. Gerador de pôster embutido (`components/poster_maker.js`): botão "🎬 Generate poster" ao lado do campo Nome revela a ferramenta no bottom do form, pré-preenche busca/título com o valor do Nome e rola até ela (`scrollIntoView`); busca OMDB → preview → download PNG ou upload Cloudinary que **auto-preenche a URL da Capa**; a seleção na busca OMDB também **auto-preenche o campo Plot** com a sinopse e o select de **Nationality** com o primeiro `Country` da resposta (`plot=full`; callback `on_details` → `utils/country.js`: mapeia para a opção existente do Notion, ex.: `United States` → `🇺🇸 USA`; sem correspondência cria um `<option>` novo — o Notion cria a opção ao salvar).
-7. Submit monta `{ name, status, type, rating, obs, date: {start, end}, nacionalidade, episodesSeen, episodes, plot, coverUrl, studios[], tags[] }` → `create` (POST) ou `update` (PATCH) → `#/list`. Valor vazio não é enviado (não limpa campo existente no Notion).
+7. Submit monta `{ name, status, type, rating, obs, date: {start, end}, nacionalidade, episodesSeen, episodes, plot, myPoster: [myPoster, oficialPoster], studios[], tags[] }` → `create` (POST) ou `update` (PATCH) → `#/list`. Valor vazio não é enviado (não limpa campo existente no Notion).
 8. Erro → `alert("Erro: " + error.message)` (mensagem pt-BR do backend).
 
 Estados: campos de data podem virar `null` (pré-processador do backend converte `''` → `null`); episódios chegam como string e o Zod converte em inteiro.
@@ -117,7 +117,7 @@ Estados: campos de data podem virar `null` (pré-processador do backend converte
 
 ## Fluxo 9 — Itens sem capa (`#/noCover`)
 
-1. `list_all()` → view filtra `!item.coverUrl` → grid.
+1. `list_all()` → view filtra pôster ausente → grid.
 2. Loading: "Carregando itens sem capa..."; erro: "Erro ao carregar itens."
 3. Sem link na sidebar (rota só acessível por URL — pendência de navegação no PRD).
 

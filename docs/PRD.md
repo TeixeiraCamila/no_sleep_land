@@ -243,7 +243,7 @@ Gerar pôster de um título para compartilhar, buscando dados na OMDB e enviando
 
 ### Funcionalidade 7 — Páginas secundárias
 
-- **Itens sem capa** (`#/noCover`): `list_all()` filtrando `!coverUrl`; sem link na sidebar (só por URL).
+- **Itens sem capa** (`#/noCover`): `list_all()` filtrando pôster ausente; sem link na sidebar (só por URL).
 - **Ghibli** (`#/ghibli`): `?studios=Ghibli`, pageSize 100, renderiza em Kanban.
 
 ---

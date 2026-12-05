@@ -34,7 +34,7 @@ Em inglês, com espaço e barra onde fizer sentido: `Name`, `Status`, `Type`, `R
 
 DTO da API:
 
-`camelCase` misto PT/EN: `name`, `status`, `type`, `rating`, `nacionalidade`, `studios`, `tags`, `coverUrl`, `episodes`, `episodesSeen`, `date`, `obs`, `plot`, `progress`, `createdTime`, `lastEditedTime`, `id`.
+`camelCase` misto PT/EN: `name`, `status`, `type`, `rating`, `nacionalidade`, `studios`, `tags`, `myPoster`, `oficialPoster`, `episodes`, `episodesSeen`, `date`, `obs`, `plot`, `progress`, `createdTime`, `lastEditedTime`, `id`.
 
 Primary key:
 
@@ -69,7 +69,7 @@ Columns (14):
 | `Nacionalidade` | select | `nacionalidade` | 9 opções com flags (South Korea, Thailand, China, Japan, USA, Germany, Noruega, Brasil, Reino Unido) |
 | `Studios/Streaming` | multi_select | `studios[]` | ~50 opções (estúdios, streamings, 🏴‍☠️Pirata) |
 | `Genres/Tags` | multi_select | `tags[]` | ~55 opções (Action, Drama, Sci-fi…) |
-| `Cover` | files | `coverUrl` | 1º arquivo (URL externa) |
+| `Cover` | files | `myPoster`, `oficialPoster` | 1º e 2º arquivos (URLs externas); `coverUrls` traz todas |
 | `Plot` | **rich_text** | `plot` | sinopse; preenchida pelo Generate poster (OMDB `plot=full`) ou manualmente no form |
 | `Obs` | **rich_text** | `obs` | no schema/mapper do backend, **sem campo no form** (escrita manual no Notion ou API) |
 | `Date` | date | `date: { start, end }` | 124 itens com `end` (usado pelo `/finished-this-year`) |
@@ -133,7 +133,7 @@ O que ocupa esse papel:
 - **Toda entrada passa por Zod** no backend (`lib/domains/entertainment/schema.js`): `pageSize` 1–100, `year` 1900–2100, `status` string trim ≥ 1, campos desconhecidos **descartados em silêncio** (strip).
 - Mensagens customizadas em pt-BR no create/status; o resto cai no default **inglês** do Zod (gotcha conhecido).
 - `id` de path: `z.string()` (não `z.uuid()` — pendência documentada no domínio).
-- DTOs **nunca trazem campos vazios**: `mappers.js` apaga `null`, `undefined`, `''` e `[]` (só `id` é sempre mantido). Ex.: item sem capa **não tem** a chave `coverUrl` — o front checa `!item.coverUrl`.
+- DTOs **nunca trazem campos vazios**: `mappers.js` apaga `null`, `undefined`, `''` e `[]` (só `id` é sempre mantido). Ex.: item sem pôster **não tem** a chave `myPoster` — o front checa o pôster resolvido.
 - Divergência registrada: `progress` é `formula` no Notion mas o mapper lê/escreve como `rich_text` → **nunca aparece em GET** e, se enviado, o Notion responde 400 em inglês. O front não envia `progress` (compatível por acaso).
 
 ---

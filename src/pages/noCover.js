@@ -1,10 +1,10 @@
-// Página noCover: carrega todos os itens e filtra os que não possuem capa
-// Fluxo: list_all() → view filtra localmente por !item.coverUrl → renderiza cards sem imagem
+// Página noCover: carrega todos os itens e filtra os que não possuem pôster
+// Fluxo: list_all() → view filtra localmente por poster ausente → renderiza cards sem imagem
 import { entertainment_api, is_logged_in } from "../services/api.js";
 import { render_no_cover, render_no_cover_items } from "../views/noCover.js";
 import { register_search_adapter, filter_by_name } from "../utils/sidebar-search.js";
 
-// Lista apenas entretenimento sem coverUrl
+// Lista apenas entretenimento sem pôster
 export async function render_no_cover_page() {
   const app = document.getElementById("app");
   if (!app) return;

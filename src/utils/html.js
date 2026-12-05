@@ -6,6 +6,14 @@ export function escape_html(str) {
   return div.innerHTML;
 }
 
+// Resolve a URL do pôster: "my" usa o pôster do usuário, "official" o oficial
+export function poster_url(item, kind = "my") {
+  if (!item) return "";
+  const my_poster = item.myPoster || item.coverUrls?.[0] || "";
+  const official_poster = item.oficialPoster || item.coverUrls?.[1] || "";
+  return kind === "official" ? official_poster || my_poster : my_poster || official_poster;
+}
+
 // Bloco HTML de capa (usado em list, noCover, status)
 export function render_cover_image(url) {
   if (!url) return "";

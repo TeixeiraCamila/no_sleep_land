@@ -1,6 +1,6 @@
 // Componente Kanban: grid de colunas agrupadas por um campo do item
 // (status por padrão; a página Rating agrupa por rating) com cards e filtros por tipo
-import { escape_html } from "../utils/html.js";
+import { escape_html, poster_url } from "../utils/html.js";
 import { render_main } from "../views/content.js";
 
 // Shell do Kanban: sidebar + container com id derivado da página ("status-container", "rating-container")
@@ -45,7 +45,7 @@ export function render_kanban_items(
   const content = Object.entries(groups)
     .map(
       ([column, column_items]) => `
-    <div class="min-w-70 w-full bg-zinc-900 rounded-lg flex flex-col ${sorted_status[column] || "other"}">
+    <div class="min-w-80 w-full bg-zinc-900 rounded-lg flex flex-col ${sorted_status[column] || "other"}">
       <div class="p-4 border-b border-zinc-800 flex justify-between items-center">
         <h3 class="font-semibold">${escape_html(String(column))}</h3>
         <span class="text-xs bg-zinc-800 px-2 py-1 rounded-full  ${sorted_status[column] || "other"}-itens">${column_items.length}</span>
@@ -66,8 +66,8 @@ export function render_kanban_items(
           .map(
             (type) => `
           <button type="button" data-type="${escape_html(type)}"
-            class="px-3 py-1 border border-zinc-700 rounded-sm text-sm transition-colors hover:border-white cursor-pointer
-                  ${active_type === type ? "bg-white text-black hover:bg-zinc-200" : "text-zinc-300 bg-zinc-900"}">
+            class="px-3 py-1 border border-zinc-700 rounded-sm text-sm transition-colors hover:border-[#F5F2ED] cursor-pointer
+                  ${active_type === type ? "bg-[#F5F2ED]  hover:bg-zinc-200" : "text-zinc-300 bg-zinc-900"}">
             ${escape_html(type)}
           </button>
         `,
@@ -86,20 +86,26 @@ export function render_kanban_card(item, { show_rating = true } = {}) {
       ? `<p class="text-xs text-zinc-500"><span class="text-zinc-400">Ep:</span> ${item.episodesSeen ?? "-"}/${item.episodes ?? "-"}</p>`
       : "";
 
-  const cover_html = item.coverUrl
-    ? `<img src="${escape_html(item.coverUrl)}" alt="Capa" class="w-full my-0 mx-auto h-40 object-contain mb-2" onerror="this.style.display='none'" />`
+  // Progresso vem pronto da fórmula do Notion; só leitura
+  const progress_display = item.progress
+    ? `<p class="text-xs text-zinc-500"><span class="text-zinc-400">Progress:</span> ${escape_html(item.progress)}</p>`
+    : "";
+
+  const poster = poster_url(item);
+  const cover_html = poster
+    ? `<img src="${escape_html(poster)}" alt="Capa" class="w-full my-0 mx-auto h-40 object-contain mb-2" onerror="this.style.display='none'" />`
     : "";
 
   return `
     <div class="bg-zinc-800 p-3 rounded cursor-pointer hover:bg-zinc-700 transition-all" onclick="window.location.hash = '/detail/${item.id}'">
       ${cover_html}
-      <h4 class="text-sm font-medium break-all">${escape_html(item.name)}</h4>
+      <h4 class="text-sm font-medium break-all h-10">${escape_html(item.name)}</h4>
       <div class="text-zinc-400">
         <div class="flex justify-between items-center">
-          ${item.type?.length ? `<p class="text-xs">${escape_html(item.type)}</p>` : ""}
           ${item.rating && show_rating ? `<span class="text-xs px-1.5 py-0.5 border border-zinc-700">${escape_html(item.rating)}</span>` : ""}
         </div>
         ${episodes_display}
+        ${progress_display}
       </div>
     </div>
   `;
