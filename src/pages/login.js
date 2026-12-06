@@ -129,9 +129,17 @@ function render_login_loader() {
   `;
 }
 
+let active_login_scroll_cleanup = null;
+
+// Encerra os listeners globais do login para não vazarem para outras rotas
+function cleanup_login_scroll_listeners() {
+  active_login_scroll_cleanup?.();
+}
+
 export async function render_login_page() {
   const app = document.getElementById("app");
   if (!app) return;
+  cleanup_login_scroll_listeners();
 
   const render_choice = () => {
     app.innerHTML = render_login(false, "choice");
@@ -214,6 +222,12 @@ export async function render_login_page() {
   let transitioning = false;
   let touch_start_y = 0;
   let interlude_reveal = null;
+
+  // Scroll/toque/teclado do login só valem enquanto a rota atual é /login
+  const is_login_route = () => {
+    const route = window.location.hash.replace(/^#\/?/, "").split("/")[0].split("?")[0];
+    return route === "login";
+  };
 
   const show_phrase_view = (animate = true) => {
     current_view = "phrase";
@@ -416,6 +430,21 @@ export async function render_login_page() {
     });
   }
 
+  // Scroll para cima desfaz a revelação na ordem inversa e bloqueia a saída
+  function reverse_interlude_reveal(delta_y) {
+    if (!interlude_reveal || interlude_reveal.target <= 0) return;
+
+    interlude_reveal.complete = false;
+    interlude_reveal.target = Math.max(0, interlude_reveal.target - reveal_amount(delta_y));
+
+    gsap.to(interlude_reveal.timeline, {
+      progress: interlude_reveal.target,
+      duration: 0.3,
+      ease: "power2.out",
+      overwrite: true,
+    });
+  }
+
   // Tela intermediária entre a frase inicial e a escolha de acesso; texto provisório
   const show_interlude_view = (animate = true) => {
     current_view = "interlude";
@@ -481,7 +510,7 @@ export async function render_login_page() {
   };
 
   const transition_to_choice = (scroll_delta = 0) => {
-    if (transitioning) return;
+    if (transitioning || !is_login_route()) return;
     if (current_view === "loader") {
       if (!phrase_ready) return;
       fade_to_view(document.getElementById("login-loader"), () => show_interlude_view());
@@ -502,8 +531,15 @@ export async function render_login_page() {
     }
   };
 
-  const transition_to_phrase = () => {
-    if (transitioning) return;
+  const transition_to_phrase = (scroll_delta = 0) => {
+    if (transitioning || !is_login_route()) return;
+    if (current_view === "interlude") {
+      // Com texto visível, o scroll para cima inverte a revelação em vez de trocar de tela
+      if (interlude_reveal && interlude_reveal.target > 0) {
+        reverse_interlude_reveal(scroll_delta);
+      }
+      return;
+    }
     if (current_view === "choice") {
       // Não volta para frase enquanto formulário de responsável está aberto
       if (document.getElementById("login-form")) return;
@@ -516,16 +552,19 @@ export async function render_login_page() {
   };
 
   const on_wheel_intent = (event) => {
+    if (!is_login_route()) return cleanup_login_scroll_listeners();
     if (Math.abs(event.deltaY) < 8) return;
     if (event.deltaY > 0) transition_to_choice(event.deltaY);
-    if (event.deltaY < 0) transition_to_phrase();
+    if (event.deltaY < 0) transition_to_phrase(event.deltaY);
   };
 
   const on_touch_start = (event) => {
+    if (!is_login_route()) return cleanup_login_scroll_listeners();
     touch_start_y = event.touches?.[0]?.clientY ?? 0;
   };
 
   const on_touch_end = (event) => {
+    if (!is_login_route()) return cleanup_login_scroll_listeners();
     const end_y = event.changedTouches?.[0]?.clientY ?? touch_start_y;
     const delta = touch_start_y - end_y;
     if (Math.abs(delta) < 30) return;
@@ -534,14 +573,34 @@ export async function render_login_page() {
   };
 
   const on_key_intent = (event) => {
+    if (!is_login_route()) return cleanup_login_scroll_listeners();
     if (["ArrowDown", "PageDown", " ", "Enter"].includes(event.key)) transition_to_choice();
     if (["ArrowUp", "PageUp"].includes(event.key)) transition_to_phrase();
   };
 
+  // Remove os listeners atuais ao sair de /login ou ao renderizar o login de novo
+  const remove_login_scroll_listeners = () => {
+    window.removeEventListener("wheel", on_wheel_intent);
+    window.removeEventListener("touchstart", on_touch_start);
+    window.removeEventListener("touchend", on_touch_end);
+    window.removeEventListener("keydown", on_key_intent);
+    window.removeEventListener("hashchange", on_login_route_change);
+    if (active_login_scroll_cleanup === remove_login_scroll_listeners) {
+      active_login_scroll_cleanup = null;
+    }
+  };
+
+  const on_login_route_change = () => {
+    if (!is_login_route()) remove_login_scroll_listeners();
+  };
+
+  cleanup_login_scroll_listeners();
   window.addEventListener("wheel", on_wheel_intent, { passive: true });
   window.addEventListener("touchstart", on_touch_start, { passive: true });
   window.addEventListener("touchend", on_touch_end, { passive: true });
   window.addEventListener("keydown", on_key_intent);
+  window.addEventListener("hashchange", on_login_route_change);
+  active_login_scroll_cleanup = remove_login_scroll_listeners;
 
   app.innerHTML = render_login_loader();
 

@@ -25,13 +25,15 @@ Rota: `#/login`.
 
 1. Já logado → a própria tela mostra "Você já está logado" + botões "Ver Lista"/"Sair".
 2. Tela inicial: loader só com o spinner; ao terminar a animação, desce sozinho para o interlúdio.
-3. Interlúdio (`#login-interlude-screen`): o texto aparece palavra por palavra conforme o scroll (GSAP); só com o texto inteiro visível o próximo scroll desce para a tela de frase. Busca `GET /api/entertainment/finished-this-year?year=<ano>&pageSize=10` e deixa um rastro de pôsteres **oficiais** aleatórios seguindo o cursor (desktop), com a dica "Move the mouse and see what happens.".
+3. Interlúdio (`#login-interlude-screen`): o texto aparece palavra por palavra conforme o scroll para baixo (GSAP) e some na ordem inversa conforme o scroll para cima; só com o texto inteiro visível o próximo scroll para baixo desce para a tela de frase. Busca `GET /api/entertainment/finished-this-year?year=<ano>&pageSize=10` e deixa um rastro de pôsteres **oficiais** aleatórios seguindo o cursor (desktop), com a dica "Move the mouse and see what happens.". O pseudocódigo completo está em `docs/LOGIN_ANIMATIONS.md`.
 4. Tela de frase (`#login-phrase-screen`): faixa no canto inferior com todas as frases de `RANDOM_PHRASES` correndo da direita para a esquerda em loop (GSAP); scroll/toque/setas descem para a escolha.
 5. Escolha de acesso (`.login__page`): **Visitante** ou **Responsável** (formulário).
 6. Preenche **Email** e **Código de acesso** (`required`, `autoComplete` correto).
 7. Submit vazio → "Preencha email e código para entrar."
 8. `auth_api.login(email, codigo)` → `POST /api/auth/login` → `{ token, user }` → `start_session()` grava `SESSION_TOKEN` + `SESSION_USER` → `#/list`.
 9. Erro → mensagem do backend na caixa `role="alert"` (ex.: **"O código não confere."** — rotas `/api/auth/*` ficam fora do redirete automático de 401).
+
+Os gestos de scroll/toque/teclado dessas animações só atuam em `#/login`; ao sair da rota, os listeners globais são removidos e não são chamados nas outras páginas.
 
 Sucesso: entra na Lista com sidebar completa (+ Adicionar visível).
 
@@ -106,11 +108,22 @@ Estados: campos de data podem virar `null` (pré-processador do backend converte
 
 ---
 
+## Fluxo 7b — Kanban por Studios/Streaming (`#/studios`)
+
+1. `Promise.all([/all, /options])` com try/catch: falha mostra `Erro ao carregar: …` no loading.
+2. Filtro **Todos/Streaming** no topo do quadro, com **Streaming** como padrão ao abrir a página. Em Todos, colunas = estúdios presentes nos itens, na ordem do catálogo `Studios/Streaming`; valores fora do catálogo entram no fim e item sem estúdio cai na coluna `-`.
+3. Em Streaming, só aparecem as plataformas da lista fixa (`STREAMING_PLATFORMS` em `constants.js`), na ordem de popularidade dela, e só itens que tenham ao menos uma delas; os estúdios do item são recortados para a lista (Netflix + MAPPA aparece só em Netflix). Item sem plataforma some.
+4. Item com vários estúdios aparece em todas as colunas dele; na busca, as colunas do modo ativo ficam estáveis e só os cards são filtrados.
+4. Busca local da sidebar (adapter `register_search_adapter("studios", …)`) filtra por nome mantendo o filtro ativo.
+5. Clique no card → detalhe. Sem escrita nesta tela.
+
+---
+
 ## Fluxo 8 — Assistir Depois (`#/watchNext`) + sorteio
 
-1. `GET /api/entertainment?status=Plan to watch` (server-side, `pageSize: 24`, "Carregar mais").
-2. Busca da sidebar navega `#/watchNext/search=<termo>`.
-3. **"Decida por mim! 🎲"** → sorteia um item de `state.items` → modal `#random-modal` → clique no item → `#/detail/:id`; `×` fecha.
+1. `GET /api/entertainment/all` → filtra localmente `status = Plan to watch` e renderiza todos, sem paginação/`"Carregar mais"`.
+2. Busca da sidebar filtra localmente pelo nome; termo inicial pode vir de `#/watchNext/search=<termo>`.
+3. **"Decida por mim! 🎲"** → sorteia um item de `state.items` (visíveis após status/busca) → modal `#random-modal` → clique no item → `#/detail/:id`; `×` fecha.
 4. Erro: "Falha ao carregar itens. Tente novamente."
 
 ---
