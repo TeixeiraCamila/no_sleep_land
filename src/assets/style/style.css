@@ -6,7 +6,7 @@ body {
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
     sans-serif;
   background: #0a0a0a;
-  color: #fff;
+  color: #f5f2ed;
   margin: 0;
 }
 
@@ -29,15 +29,49 @@ body {
   position: absolute;
   top: 0;
   left: 0;
+  padding: 0;
   width: 100%;
-  height: 100%;
-  background: #0a0a0a;
+  height: fit-content;
+  min-height: 100vh;
+  --color: #80808086;
+  background-color: #0a0a0a;
+  background-image:
+    linear-gradient(
+      0deg,
+      transparent 24%,
+      var(--color) 25%,
+      var(--color) 26%,
+      transparent 27%,
+      transparent 74%,
+      var(--color) 75%,
+      var(--color) 76%,
+      transparent 77%,
+      transparent
+    ),
+    linear-gradient(
+      90deg,
+      transparent 24%,
+      var(--color) 25%,
+      var(--color) 26%,
+      transparent 27%,
+      transparent 74%,
+      var(--color) 75%,
+      var(--color) 76%,
+      transparent 77%,
+      transparent
+    );
+  background-size: 55px 55px;
   z-index: 10;
   transition: transform 0.3s ease;
 }
 
 .content-main {
-  padding: 0 2rem 2rem 0;
+  padding: 2rem ;
+  background: transparent;
+}
+#form,
+.form-container,
+.list_item {
   background: #0a0a0a;
 }
 .done-itens {
@@ -65,11 +99,12 @@ body {
   color: #97b4b2;
 }
 .main-moved {
-  transform: translate3d(-250px, 20%, 0);
+  transform: translate3d(-250px, 100px, 0)
 }
 
 .btn-toggle {
-  position: absolute;
+  /* position: absolute; */
+  position: fixed;
   top: 1rem;
   right: 1rem;
   background: transparent;
@@ -81,7 +116,7 @@ body {
 }
 
 .btn-toggle:hover {
-  color: #fff;
+  color: #f5f2ed;
 }
 
 .sidebar {
@@ -114,7 +149,7 @@ body {
 
 .sidebar-btn:hover {
   background: #27272a;
-  color: #fff;
+  color: #f5f2ed;
 }
 
 .hidden {
@@ -133,7 +168,7 @@ body {
 .autocomplete-option {
   padding: 0.5rem;
   cursor: pointer;
-  color: #fff;
+  color: #f5f2ed;
 }
 
 .autocomplete-option:hover {
@@ -147,7 +182,7 @@ body {
   padding: 0.25rem 0.5rem;
   background: #27272a;
   font-size: 0.875rem;
-  color: #fff;
+  color: #f5f2ed;
 }
 
 .autocomplete-remove {
@@ -209,6 +244,17 @@ body {
 .login__page--container {
   background-color: #0a0a0a;
   z-index: 10;
+}
+
+/* Texto selecionado ou grifado: fundo azul pastel com texto escuro para contraste */
+::selection {
+  background: #c9ddf5;
+  color: #0a0a0a;
+}
+
+mark {
+  background: #c9ddf5;
+  color: #0a0a0a;
 }
 
 /* Modal de sorteio: overlay escuro fixo que cobre toda a tela */

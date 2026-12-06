@@ -111,7 +111,7 @@ export function add_selected_tag(
 ) {
   const tag = document.createElement("span");
   tag.className =
-    "autocomplete-tag inline-flex items-center gap-1 px-2 py-1 bg-zinc-800 text-sm text-white";
+    "autocomplete-tag inline-flex items-center gap-1 px-2 py-1 bg-zinc-800 text-sm text-[#F5F2ED]";
   tag.innerHTML = `
     ${escape_html(value)}
     <button type="button" class="autocomplete-remove hover:text-red-400" data-value="${escape_html(value)}">&times;</button>

@@ -134,10 +134,10 @@ export async function render_status_page() {
         (btn_type === "" && state.type_filter === null) ||
         btn_type === state.type_filter;
       if (is_active) {
-        btn.classList.add("bg-white", "text-black", "hover:bg-zinc-200");
+        btn.classList.add("bg-[#F5F2ED]", "text-black", "hover:bg-zinc-200");
         btn.classList.remove("text-zinc-300", "bg-zinc-900");
       } else {
-        btn.classList.remove("bg-white", "text-black", "hover:bg-zinc-200");
+        btn.classList.remove("bg-[#F5F2ED]", "text-black", "hover:bg-zinc-200");
         btn.classList.add("text-zinc-300", "bg-zinc-900");
       }
     });

@@ -270,7 +270,7 @@ Tailwind: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3` (lista); `md:`/`lg:` tamb√
 
 #### Kanban:
 
-`overflow-x-auto` com colunas `min-w-70` (rolagem horizontal em telas estreitas).
+`overflow-x-auto` com colunas `min-w-80` (rolagem horizontal em telas estreitas).
 
 #### Poster:
 

@@ -11,23 +11,23 @@ export function render_status(
   // Barra de filtros por Type (seguindo mesmo padrão da listagem)
   // Renderizada no SHELL, fora de #status-container (não é sobrescrita ao re-renderizar)
   const filters_html = `
-    <div class="type-filters flex flex-wrap gap-2 mb-6">
+    <div class="type-filters flex flex-wrap gap-2 px-12 py-4">
       <button type="button" data-type="" 
-        class="px-3 py-1 border border-zinc-700 rounded-sm text-sm transition-colors hover:border-white cursor-pointer
-               ${active_filter === null ? "bg-white text-black hover:bg-zinc-200" : "text-zinc-300 bg-zinc-900"}">
+        class="px-3 py-1 border border-zinc-700 rounded-sm text-sm transition-colors hover:border-[#F5F2ED] cursor-pointer
+               ${active_filter === null ? "bg-[#F5F2ED] text-black hover:bg-zinc-200" : "text-zinc-300 bg-zinc-900"}">
         Todos
       </button>
       ${type_options
-        .map(
-          (t) => `
+      .map(
+        (t) => `
         <button type="button" data-type="${escape_html(t)}"
-          class="px-3 py-1 border border-zinc-700 rounded-sm text-sm transition-colors hover:border-white cursor-pointer
-                 ${active_filter === t ? "bg-white text-black hover:bg-zinc-200" : "text-zinc-300 bg-zinc-900"}">
+          class="px-3 py-1 border border-zinc-700 rounded-sm text-sm transition-colors hover:border-[#F5F2ED] cursor-pointer
+                 ${active_filter === t ? "bg-[#F5F2ED] text-black hover:bg-zinc-200" : "text-zinc-300 bg-zinc-900"}">
           ${escape_html(t)}
         </button>
       `,
-        )
-        .join("")}
+      )
+      .join("")}
     </div>
   `;
 

@@ -48,7 +48,7 @@
 
 /* Formulário */
 .poster-maker .form {
-  background: white;
+  background: #F5F2ED;
   padding: 1.5rem;
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -78,7 +78,7 @@
   border: 1px solid var(--color-border);
   border-radius: 0.25rem;
   padding: 0.5rem;
-  background: white;
+  background: #F5F2ED;
 }
 
 .poster-maker .form__buttons {
@@ -97,7 +97,7 @@
 
 .poster-maker .form__button--primary {
   background: black;
-  color: white;
+  color: #F5F2ED;
   border: none;
 }
 
@@ -113,12 +113,12 @@
 
 .poster-maker .form__button--secondary:hover {
   background: black;
-  color: white;
+  color: #F5F2ED;
 }
 
 .poster-maker .form__button--copy {
   background: #0f9d58;
-  color: white;
+  color: #F5F2ED;
   border: none;
   white-space: nowrap;
   padding: 0.5rem 1rem;
@@ -255,7 +255,7 @@
   transform: translate(-50%, 1rem);
   max-width: 90vw;
   background: #1f2937;
-  color: white;
+  color: #F5F2ED;
   padding: 0.75rem 1.25rem;
   border-radius: 0.5rem;
   font-size: 0.875rem;
