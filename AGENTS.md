@@ -95,9 +95,9 @@ src/
 ├── components/
 │   └── sidebar.js           # Sidebar de navegação
 ├── pages/                   # Lógica/estado: list, detail, form, login,
-│                            #   status (Kanban), noCover, watch-next, poster
+│                            #   status (Kanban), studios (Kanban), noCover, watch-next, poster
 ├── views/                   # Templates HTML: content, list, detail, form,
-│                            #   login, status, noCover, watch-next
+│                            #   login, status, studios, noCover, watch-next
 ├── utils/                   # html, images, date, episodes, search, autocomplete, country
 ├── types/                   # Definições de tipo (documentação)
 └── assets/style/style.css   # Tailwind + custom styles

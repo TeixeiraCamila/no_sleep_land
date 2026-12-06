@@ -27,11 +27,18 @@ export function render_kanban_items(
     groups[option] = [];
   });
 
-  // Valor vazio cai na coluna "-"; valor fora do catálogo ganha coluna própria no fim
+  // Valor vazio cai na coluna "-"; multi_select (ex.: studios) entra em todas
+  // as colunas dos seus valores; valor fora do catálogo ganha coluna própria
   items.forEach((item) => {
-    const group_value = item[group_field] || "-";
-    if (!groups[group_value]) groups[group_value] = [];
-    groups[group_value].push(item);
+    const raw_value = item[group_field];
+    const values = Array.isArray(raw_value) ? raw_value : [raw_value];
+    const column_values = values.length > 0 ? values : ["-"];
+
+    for (const value of column_values) {
+      const group_value = value || "-";
+      if (!groups[group_value]) groups[group_value] = [];
+      groups[group_value].push(item);
+    }
   });
 
   // Cores do design system por status; colunas de outros campos caem no "other"

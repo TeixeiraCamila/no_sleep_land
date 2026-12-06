@@ -157,7 +157,7 @@ src/
 ├── services/api.js      # Fetch wrapper (request/authRequest) + endpoints
 ├── components/          # sidebar, kanban, pagination, itemCard
 ├── pages/               # lógica/estado: list, detail, form, login, status,
-│                        #   noCover, watch-next, ghibli, poster
+│                        #   studios, noCover, watch-next, ghibli, poster
 ├── views/               # templates puros (template literals): mesmo nome das pages + content
 ├── utils/               # html, images, date, episodes, search, autocomplete, sidebar-search
 └── assets/              # style/style.css · poster/style.css · img/

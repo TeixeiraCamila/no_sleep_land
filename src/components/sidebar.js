@@ -12,7 +12,7 @@ export function render_sidebar(logged_in, active_page) {
       
       <div class="sidebar__search mb-6">
         <input type="text" id="sidebar-search-input" 
-          class="sidebar__search-input w-full px-3 py-2 bg-black border border-zinc-700 text-white placeholder-zinc-500 focus:border-white focus:outline-none" 
+          class="sidebar__search-input w-full px-3 py-2 bg-black border border-zinc-700 text-[#F5F2ED] placeholder-zinc-500 focus:border-[#F5F2ED] focus:outline-none" 
           placeholder="Search..." />
       </div>
       
@@ -22,6 +22,9 @@ export function render_sidebar(logged_in, active_page) {
         </button>
         <button onclick="window.location.hash = '/status'" class="sidebar-btn ${active_page === "status" ? "bg-zinc-800" : ""} cursor-pointer">
           Status
+        </button>
+        <button onclick="window.location.hash = '/studios'" class="sidebar-btn ${active_page === "studios" ? "bg-zinc-800" : ""} cursor-pointer">
+          Studios
         </button>
         <button onclick="window.location.hash = '/rating'" class="sidebar-btn ${active_page === "rating" ? "bg-zinc-800" : ""} cursor-pointer">
           Rating
@@ -40,15 +43,14 @@ export function render_sidebar(logged_in, active_page) {
       </nav>
       
       <div class="sidebar__actions mt-auto pt-4">
-        ${logged_in && !is_guest() ? `<button onclick="window.location.hash = '/create'" class="sidebar__add-btn w-full px-4 py-2 bg-white text-black font-semibold hover:bg-zinc-200 cursor-pointer">+ Add</button>` : ""}
+        ${logged_in && !is_guest() ? `<button onclick="window.location.hash = '/create'" class="sidebar__add-btn w-full px-4 py-2 border border-zinc-700 text-zinc-400 hover:border-[#F5F2ED] hover:text-[#F5F2ED] cursor-pointer">+ Add</button>` : ""}
       </div>
       
       <div class="sidebar__footer mt-4 pt-4 border-t border-zinc-800">
-        ${
-          logged_in
-            ? `<button id="sidebar-logout" class="w-full px-4 py-2 border border-zinc-700 text-zinc-400 hover:border-white hover:text-white cursor-pointer">Sign out</button>`
-            : `<button onclick="window.location.hash = '/login'" class="w-full px-4 py-2 border border-zinc-700 text-zinc-400 hover:border-white hover:text-white cursor-pointer">Login</button>`
-        }
+        ${logged_in
+      ? `<button id="sidebar-logout" class="w-full px-4 py-2 border border-zinc-700 text-zinc-400 hover:border-[#F5F2ED] hover:text-[#F5F2ED] cursor-pointer">Sign out</button>`
+      : `<button onclick="window.location.hash = '/login'" class="w-full px-4 py-2 border border-zinc-700 text-zinc-400 hover:border-[#F5F2ED] hover:text-[#F5F2ED] cursor-pointer">Login</button>`
+    }
       </div>
     </aside>
   `;

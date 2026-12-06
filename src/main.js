@@ -11,6 +11,7 @@ import { render_detail_page } from "./pages/detail.js";
 import { render_form_page } from "./pages/form.js";
 import { render_login_page } from "./pages/login.js";
 import { render_status_page } from "./pages/status.js";
+import { render_studios_page } from "./pages/studios.js";
 import { render_no_cover_page } from "./pages/noCover.js";
 import { render_watch_next_page } from "./pages/watch-next.js";
 import { render_ghibli_page } from "./pages/ghibli.js";
@@ -97,6 +98,7 @@ register_pages({
   edit: render_form_page,
   login: render_login_page,
   status: render_status_page,
+  studios: render_studios_page,
   noCover: render_no_cover_page,
   watchNext: render_watch_next_page,
   ghibli: render_ghibli_page,

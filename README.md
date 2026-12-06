@@ -29,6 +29,7 @@ Consome a API do backend em `notion_api`, domínio **Entertainment**.
 
 ### Quadro Kanban
 - Organização visual por status
+- Agrupamento por Studios/Streaming (`#/studios`)
 - Cards arrastáveis entre colunas
 - Atualização automática de status
 
@@ -73,6 +74,7 @@ src/
 │   ├── form.js              # Criação e edição
 │   ├── login.js             # Login e guest
 │   ├── status.js            # Kanban por status
+│   ├── studios.js           # Kanban por Studios/Streaming
 │   ├── noCover.js           # Itens sem capa
 │   └── watch-next.js        # Próximos para assistir
 ├── views/
@@ -82,6 +84,7 @@ src/
 │   ├── form.js              # Template do formulário
 │   ├── login.js             # Template de login
 │   ├── status.js            # Template do Kanban
+│   ├── studios.js           # Template do Kanban por Studios/Streaming
 │   ├── noCover.js           # Template sem capa
 │   └── watch-next.js        # Template "próximos"
 ├── utils/

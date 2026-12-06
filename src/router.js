@@ -33,6 +33,7 @@ const route_map = {
   edit: (parts) => ({ route: "edit", params: { id: parts[1] } }),
   login: () => ({ route: "login", params: {} }),
   status: () => ({ route: "status", params: {} }),
+  studios: () => ({ route: "studios", params: {} }),
   noCover: () => ({ route: "noCover", params: {} }),
   watchNext: (parts) => {
     const search_param = parts.find((p) => p.startsWith("search="));
