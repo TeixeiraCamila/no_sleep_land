@@ -1,4 +1,4 @@
-// View Watch Next: grid de cards com status "Plan to watch" (filtro server-side) + modal de sorteio
+// View Watch Next: grid de cards com status "Plan to watch" (filtro local) + modal de sorteio
 // Dependências: itemCard.js para cards, content.js para layout base, html/date/episodes para detalhes
 import { render_main } from "./content.js";
 import { render_item_card } from "../components/itemCard.js";
@@ -22,8 +22,8 @@ export function render_watch_next(logged_in) {
   `;
 }
 
-// View: grid de itens com botão "Carregar mais" e botão de sorteio no topo
-export function render_watch_next_items(items, pagination) {
+// View: grid completo de itens com botão de sorteio no topo
+export function render_watch_next_items(items) {
   const random_btn = items.length > 0
     ? `<div class="w-full flex justify-center mb-6">
         <button id="btn-random-watch-next"
@@ -36,17 +36,7 @@ export function render_watch_next_items(items, pagination) {
 
   const content = items.map((item) => render_item_card(item)).join("");
 
-  const load_more_html = pagination?.hasMore
-    ? `<div class="w-full flex justify-center mt-8">
-        <button id="load-more-watch-next"
-          class="px-6 py-3 bg-zinc-800 text-zinc-300 border border-zinc-700
-                 hover:bg-zinc-700 hover:text-[#F5F2ED] cursor-pointer transition-all">
-          Carregar mais
-        </button>
-      </div>`
-    : "";
-
-  return `${random_btn}<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${content}</div>${load_more_html}`;
+  return `${random_btn}<div class="flex flex-wrap gap-4">${content}</div>`;
 }
 
 // View: detalhes do item sorteado para exibir dentro do modal

@@ -161,7 +161,7 @@ Sem este botão a tela só é alcançável por URL (é o caso de `#/noCover`, pe
 
 - **Padrão (sem adapter):** digitar na sidebar navega para `#/list/search=<termo>` — serve para páginas sem busca própria.
 - **Filtro local:** `register_search_adapter("<rota>", (term) => ...)` na page (ex.: `filter_by_name(items, term)`).
-- **Busca server-side:** navegar na própria rota (ex.: `#/watchNext/search=<termo>`) e ler `state.params.search`.
+- **Busca server-side:** navegar na própria rota (ex.: `#/list/search=<termo>`) e ler `state.params.search`.
 
 ---
 

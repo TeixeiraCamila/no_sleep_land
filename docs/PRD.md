@@ -215,7 +215,7 @@ Fila do que vem a seguir, com um botão que decide por você.
 
 #### Fluxo do usuário:
 
-`#/watchNext` → `GET ?status=Plan to watch` (server-side, paginado) → busca local adaptada → **"Decida por mim! 🎲"** sorteia um item e abre modal → clique leva ao detalhe.
+`#/watchNext` → `GET /all` → filtra localmente `status = Plan to watch` (todos, sem paginação) → busca local pelo nome → **"Decida por mim! 🎲"** sorteia um item visível e abre modal → clique leva ao detalhe.
 
 #### Critérios de aceite:
 

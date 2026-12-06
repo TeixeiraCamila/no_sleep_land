@@ -1,19 +1,10 @@
-// Página Watch Next: busca paginada por status "Plan to watch"
-// Fluxo: list({ status }) paginado → append no state → view com pagination
+// Página Watch Next: lista completa de itens "Plan to watch" (sem paginação)
+// Fluxo: list_all_items() → filtra status/busca no front → view só com grid e sorteio
 import { state } from "../store.js";
 import { entertainment_api, is_logged_in } from "../services/api.js";
 import { render_watch_next, render_watch_next_items, render_random_item } from "../views/watch-next.js";
 import { register_action } from "../actions.js";
-import { create_paginated_loader } from "../components/pagination.js";
-import { register_search_adapter } from "../utils/sidebar-search.js";
-
-async function fetch_watch_next(params) {
-  return entertainment_api.list({
-    status: "Plan to watch",
-    search: state.params.search || undefined,
-    ...params,
-  });
-}
+import { register_search_adapter, filter_by_name } from "../utils/sidebar-search.js";
 
 // Carrega itens com status "Plan to watch" e exibe em grid
 export async function render_watch_next_page() {
@@ -28,31 +19,34 @@ export async function render_watch_next_page() {
 
   if (!loading_el || !watch_next_container) return;
 
-  const { load_more } = create_paginated_loader(fetch_watch_next, render_watch_next_items, "watch-next-container");
-
-  // Busca server-side: navega com o termo na URL (rota watchNext lê search=)
-  register_search_adapter("watchNext", (term) => {
-    window.location.hash = term
-      ? `/watchNext/search=${encodeURIComponent(term)}`
-      : "/watchNext";
-  });
-
   try {
-    const response = await fetch_watch_next({ pageSize: 24, startCursor: undefined });
+    const all_items = await entertainment_api.list_all_items();
+    const plan_to_watch_items = all_items.filter(
+      (item) => item.status === "Plan to watch",
+    );
 
-    state.items = response.data;
+    let visible_items = filter_by_name(
+      plan_to_watch_items,
+      state.params.search || "",
+    );
+
+    state.items = visible_items;
     state.pagination = {
-      cursor: response.pagination.nextCursor,
-      hasMore: response.pagination.hasMore,
+      cursor: null,
+      hasMore: false,
       loading: false,
     };
 
     loading_el.classList.add("hidden");
     watch_next_container.classList.remove("hidden");
-    watch_next_container.innerHTML = render_watch_next_items(state.items, state.pagination);
+    watch_next_container.innerHTML = render_watch_next_items(visible_items);
 
-    // Ações registradas pelos ids dos botões da página
-    register_action("load-more-watch-next", () => load_more());
+    // Busca local: filtra por nome dentro de todos os "Plan to watch"
+    register_search_adapter("watchNext", (term) => {
+      visible_items = filter_by_name(plan_to_watch_items, term);
+      state.items = visible_items;
+      watch_next_container.innerHTML = render_watch_next_items(visible_items);
+    });
   } catch (error) {
     console.error("Erro ao carregar Watch Next:", error);
     loading_el.textContent = "Falha ao carregar itens. Tente novamente.";

@@ -18,8 +18,8 @@ Autenticação:
 
 | Método | Path | Auth | Uso no front |
 |---|---|---|---|
-| GET | `/api/entertainment?pageSize&startCursor&search&status&studios&tags` | 🔓 | Lista (`pageSize: 24`), Watch Next (`status=Plan to watch`), Ghibli (`studios=Ghibli`, `pageSize: 100`) |
-| GET | `/api/entertainment/all` | 🔓 | Kanban (`pages/status.js`), noCover |
+| GET | `/api/entertainment?pageSize&startCursor&search&status&studios&tags` | 🔓 | Lista (`pageSize: 24`), Ghibli (`studios=Ghibli`, `pageSize: 100`) |
+| GET | `/api/entertainment/all` | 🔓 | Kanban (`pages/status.js`), noCover, Watch Next (filtra `Plan to watch` no front) |
 | GET | `/api/entertainment/finished-this-year?year&pageSize` | 🔓 | Tela intermediária do login: capa aleatória do ano seguindo o cursor (`pages/login.js`) |
 | GET | `/api/entertainment/options` | 🔓 | Form e Kanban (opções de Status/Type/…) |
 | GET | `/api/entertainment/:id` | 🔓 | Detalhe e edição |
