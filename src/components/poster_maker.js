@@ -329,6 +329,7 @@ export function init_poster_tool(on_upload, on_details) {
         });
 
         const results = await Promise.all(requests);
+        console.log("🚀 ~ search_movies ~ results:", results)
         results.forEach((data) => {
           if (data.Response === "True" && data.Search) {
             all_results = all_results.concat(data.Search);
@@ -378,6 +379,7 @@ export function init_poster_tool(on_upload, on_details) {
         `https://www.omdbapi.com/?apikey=${env.OMDB_API_KEY}&i=${imdb_id}&plot=full`,
       );
       const data = await response.json();
+      console.log("🚀 ~ fetch_movie_details ~ data:", data)
 
       if (data.Response === "True") {
         input_title.value = data.Title && data.Title !== "N/A" ? data.Title : "";
@@ -408,6 +410,7 @@ export function init_poster_tool(on_upload, on_details) {
 
   // Carrega imagem externa via canvas para evitar problemas de CORS
   function load_poster_image(url) {
+    console.log("🚀 ~ load_poster_image ~ url:", url)
     image_source.textContent = "(API)";
     const img = new Image();
     img.crossOrigin = "anonymous";
