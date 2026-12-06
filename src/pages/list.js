@@ -26,12 +26,6 @@ export async function render_list_page() {
 
   const search_term = state.params.search || "";
 
-  // Aplica filtro sobre state.items (client-side)
-  // null = Todos; string = nome exato do status
-  const apply_filter = (filter = state.status_filter) => {
-    if (!filter) return state.items;
-    return state.items.filter((item) => item.status === filter);
-  };
 
   // 1. Busca primeira página + opções de status (paralelo)
   let first_response;
@@ -83,7 +77,7 @@ export async function render_list_page() {
 
   loading_el.classList.add("hidden");
   list_container.classList.remove("hidden");
-  list_container.innerHTML = render_list_items(apply_filter(), state.pagination);
+  list_container.innerHTML = render_list_items(state.items, state.pagination);
 
   // 5. Carregamento de mais itens (paginado + respeita filtro)
   // Ação registrada pelo id do botão #load-more
@@ -102,10 +96,7 @@ export async function render_list_page() {
         hasMore: response.pagination.hasMore,
         loading: false,
       };
-      list_container.innerHTML = render_list_items(
-        apply_filter(),
-        state.pagination,
-      );
+      list_container.innerHTML = render_list_items(state.items, state.pagination);
     } catch (error) {
       state.pagination.loading = false;
       list_container.innerHTML = `<div class="col-span-full text-center py-8 text-red-400">Erro ao carregar mais: ${error.message}</div>`;
@@ -124,7 +115,7 @@ export async function render_list_page() {
       state.status_filter = status_value;
     }
 
-    list_container.innerHTML = render_list_items(apply_filter(), state.pagination);
+    list_container.innerHTML = render_list_items(state.items, state.pagination);
 
     const filter_buttons = app.querySelectorAll(".status-filters [data-status]");
     filter_buttons.forEach((btn) => {
@@ -133,10 +124,10 @@ export async function render_list_page() {
         (btn_status === "" && state.status_filter === null) ||
         btn_status === state.status_filter;
       if (is_active) {
-        btn.classList.add("bg-white", "text-black", "hover:bg-zinc-200");
+        btn.classList.add("bg-[#F5F2ED]", "text-black", "hover:bg-zinc-200");
         btn.classList.remove("text-zinc-300", "bg-zinc-900");
       } else {
-        btn.classList.remove("bg-white", "text-black", "hover:bg-zinc-200");
+        btn.classList.remove("bg-[#F5F2ED]", "text-black", "hover:bg-zinc-200");
         btn.classList.add("text-zinc-300", "bg-zinc-900");
       }
     });
