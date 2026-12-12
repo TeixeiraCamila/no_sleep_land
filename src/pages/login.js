@@ -244,14 +244,16 @@ export async function render_login_page() {
       </section>
     `;
     if (animate) {
-      // Entrada da tela: leve descida com fade, apenas com GSAP
+      // Entrada da tela: leve descida com fade; limpa o transform
+      // para o poster `fixed` usar o viewport como referência
       gsap.fromTo(
         "#login-phrase-screen",
         { opacity: 0, y: -24 },
-        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }
+        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", clearProps: "transform" }
       );
     }
     start_phrase_marquee();
+    setup_cursor_poster(document.getElementById("login-phrase-screen"));
   };
 
   // Faz a faixa de frases correr da direita para a esquerda em loop
@@ -389,9 +391,10 @@ export async function render_login_page() {
 
     const words = text.querySelectorAll("[data-reveal-word]");
     const timeline = gsap.timeline({ paused: true });
+    // Começa visível com opacidade baixa (fantasma), não invisível
     timeline.fromTo(
       words,
-      { opacity: 0, y: 24 },
+      { opacity: 0.2, y: 24 },
       { opacity: 1, y: 0, duration: 0.5, stagger: 0.12, ease: "power2.out" }
     );
 
@@ -400,6 +403,20 @@ export async function render_login_page() {
       target: words.length ? 0 : 1,
       complete: words.length === 0,
     };
+
+    // Mobile (pointer coarse): revela sozinho; o toque seguinte troca de tela
+    if (window.matchMedia("(pointer: coarse)").matches && words.length) {
+      if (hint) hint.textContent = "Swipe up to continue.";
+      interlude_reveal.target = 1;
+      gsap.to(timeline, {
+        progress: 1,
+        duration: timeline.totalDuration(),
+        ease: "power2.out",
+        onComplete: () => {
+          if (interlude_reveal?.target >= 1) interlude_reveal.complete = true;
+        },
+      });
+    }
 
     gsap.fromTo(
       hint,
@@ -458,9 +475,9 @@ export async function render_login_page() {
       .join("<br />");
 
     app.innerHTML = `
-      <section id="login-interlude-screen" class="min-h-screen flex flex-col items-center justify-center gap-6 p-8 text-center bg-[#cd5d5d]">
+      <section id="login-interlude-screen" class="relative min-h-screen flex flex-col items-center justify-center gap-6 p-8 text-center bg-[#cd5d5d]">
         <p id="login-interlude-text" class="max-w-xl text-lg md:text-2xl text-white">${interlude_text}</p>
-        <p id="login-interlude-mouse-hint" class="text-sm text-white/70">Move the mouse and see what happens.</p>
+        <p id="login-interlude-mouse-hint" class="absolute bottom-4 right-4 text-sm text-white/70">Move the mouse and see what happens.</p>
       </section>
     `;
     if (animate) {
@@ -473,7 +490,6 @@ export async function render_login_page() {
       );
     }
     setup_interlude_reveal(document.getElementById("login-interlude-screen"));
-    setup_cursor_poster(document.getElementById("login-interlude-screen"));
   };
 
   const show_choice_view = () => {

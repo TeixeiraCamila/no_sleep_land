@@ -101,7 +101,7 @@ função setup_interlude_reveal(section)
   words ← text.querySelectorAll("[data-reveal-word]")
   timeline ← gsap.timeline({ paused: verdadeiro })
   timeline.fromTo(words,
-    { opacity: 0, y: 24 },
+    { opacity: 0.2, y: 24 },
     { opacity: 1, y: 0, duration: 0.5, stagger: 0.12, ease: "power2.out" })
 
   interlude_reveal ← {
@@ -109,6 +109,14 @@ função setup_interlude_reveal(section)
     target: se words.length > 0 então 0 senão 1 fim se,
     complete: words.length = 0
   }
+
+  // Mobile (pointer coarse): revela sozinho, sem gestos de scroll
+  se matchMedia("(pointer: coarse)") e words.length > 0 então
+    hint ← "Swipe up to continue."
+    interlude_reveal.target ← 1
+    gsap.to(timeline, { progress: 1, duration: timeline.totalDuration(),
+      ao concluir: interlude_reveal.complete ← verdadeiro })
+  fim se
 
   gsap.fromTo(hint,
     { opacity: 0, y: 12 },
@@ -140,7 +148,9 @@ fim
 
 Regra prática: scroll para baixo chama `advance_interlude_reveal(delta_y)`; scroll para cima
 chama `reverse_interlude_reveal(delta_y)`. Depois de inverter, scroll para baixo refaz o
-avanço a partir de `interlude_reveal.target`.
+avanço a partir de `interlude_reveal.target`. O texto nasce em opacidade baixa (0.2), nunca
+invisível. Em mobile (`pointer: coarse`) a timeline roda automaticamente até o fim no
+`setup_interlude_reveal` — o toque seguinte já cai no `fade_to_view` da próxima tela.
 
 ## 5. Rastro do cursor: `setup_cursor_poster(section)`, `spawn_poster(x, y)`, `leave_trail(x, y)`
 
@@ -387,8 +397,8 @@ Hoje `setup_five_star_reveal()` sai cedo: `src/views/login.js` não renderiza
 render_login_page()
   → render_login_loader()        // spinner gira e some
   → transition_to_choice()       // automático ao fim do fade
-  → show_interlude_view()        // entrada + setup_interlude_reveal + setup_cursor_poster
+  → show_interlude_view()        // entrada + setup_interlude_reveal
   → advance/reverse_interlude_reveal(scroll_delta)
-  → show_phrase_view()           // entrada + start_phrase_marquee()
+  → show_phrase_view()           // entrada + start_phrase_marquee + setup_cursor_poster
   → show_choice_view()           // .login__page--container sobe com fade
 ```
