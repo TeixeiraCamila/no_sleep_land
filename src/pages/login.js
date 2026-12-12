@@ -93,7 +93,6 @@ function setup_five_star_reveal() {
       const items = await entertainment_api.list_all_items();
       // Rating no Notion usa emoji de estrelas; aceita variantes com 5 estrelas
       const five_star_items = items.filter((item) => {
-        console.log("🚀 ~ load_items ~  five_star_items:", five_star_items)
         const rating = String(item.rating || "");
         return rating.includes("⭐️⭐️⭐️⭐️⭐️") || rating.includes("⭐⭐⭐⭐⭐");
       });
