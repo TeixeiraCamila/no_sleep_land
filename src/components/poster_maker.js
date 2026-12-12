@@ -141,7 +141,7 @@ export const poster_tool_markup = `
       </div>
 
       <div>
-        <div class="poster">
+        <div class="poster hidden">
           <div id="poster-preview" class="poster__preview">
             <div id="poster-tool-image" class="poster__image">
               <img src="" alt="Poster" />
@@ -198,6 +198,7 @@ export function init_poster_tool(on_upload, on_details) {
   const search_results = tool.querySelector("#poster-search-results");
   const select_movie = tool.querySelector("#poster-select-movie");
 
+  const poster_el = tool.querySelector(".poster");
   const poster_image = tool.querySelector("#poster-tool-image");
   const poster_title = tool.querySelector("#poster-tool-title");
   const poster_year = tool.querySelector("#poster-tool-year");
@@ -293,7 +294,16 @@ export function init_poster_tool(on_upload, on_details) {
   input_names.addEventListener("input", update_poster);
   input_genre.addEventListener("input", update_poster);
   input_director.addEventListener("input", update_poster);
-  btn_preview.addEventListener("click", update_poster);
+
+  // Revela o preview; upload/download chamam antes de capturar (html2canvas exige layout visível)
+  function show_poster() {
+    if (poster_el) poster_el.classList.remove("hidden");
+  }
+
+  btn_preview.addEventListener("click", function () {
+    show_poster();
+    update_poster();
+  });
 
   // Busca OMDB com debounce e filtro por tipo
   let search_timeout = null;
@@ -329,7 +339,6 @@ export function init_poster_tool(on_upload, on_details) {
         });
 
         const results = await Promise.all(requests);
-        console.log("🚀 ~ search_movies ~ results:", results)
         results.forEach((data) => {
           if (data.Response === "True" && data.Search) {
             all_results = all_results.concat(data.Search);
@@ -379,7 +388,6 @@ export function init_poster_tool(on_upload, on_details) {
         `https://www.omdbapi.com/?apikey=${env.OMDB_API_KEY}&i=${imdb_id}&plot=full`,
       );
       const data = await response.json();
-      console.log("🚀 ~ fetch_movie_details ~ data:", data)
 
       if (data.Response === "True") {
         input_title.value = data.Title && data.Title !== "N/A" ? data.Title : "";
@@ -410,7 +418,6 @@ export function init_poster_tool(on_upload, on_details) {
 
   // Carrega imagem externa via canvas para evitar problemas de CORS
   function load_poster_image(url) {
-    console.log("🚀 ~ load_poster_image ~ url:", url)
     image_source.textContent = "(API)";
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -447,6 +454,7 @@ export function init_poster_tool(on_upload, on_details) {
       return;
     }
 
+    show_poster();
     const poster_element = tool.querySelector("#poster-preview");
     const original_text = btn_download.textContent;
     btn_download.disabled = true;
@@ -488,6 +496,7 @@ export function init_poster_tool(on_upload, on_details) {
 
     btn_upload.disabled = true;
     btn_upload.textContent = "Uploading...";
+    show_poster();
 
     try {
       const canvas = await html2canvas(
@@ -517,6 +526,8 @@ export function init_poster_tool(on_upload, on_details) {
       if (data.secure_url) {
         if (typeof on_upload === "function") on_upload(data.secure_url);
         show_toast("Pôster enviado! Capa preenchida.");
+        // Volta ao topo para mostrar a capa preenchida no form
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         show_toast("Falha no envio: " + (data.error?.message || "Erro desconhecido"));
       }

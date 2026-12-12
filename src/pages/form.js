@@ -91,6 +91,12 @@ export async function render_form_page() {
         const plot_input = document.getElementById("plot-input");
         if (plot_input) plot_input.value = movie.Plot;
       }
+      // Cadastro novo: a imagem da OMDB vira o pôster oficial, enviado junto do gerado
+      if (!is_editing && movie.Poster && movie.Poster !== "N/A") {
+        const official_input = document.getElementById("official-poster-input");
+        if (official_input) official_input.value = movie.Poster;
+        window.handle_official_poster_preview(movie.Poster);
+      }
       fill_nationality(movie.Country);
     },
   );
@@ -143,10 +149,10 @@ export async function render_form_page() {
         }
       });
 
-      // Extrai pôsteres do formulário: myPoster é a 1ª e oficialPoster a 2ª URL
+      // Extrai pôsteres do formulário: myPoster é a 1ª e oficialPoster a 2ª URL (sem repetir)
       const my_poster = form_data.get("myPoster")?.trim();
       const official_poster = form_data.get("oficialPoster")?.trim();
-      const posters = [my_poster, official_poster].filter(Boolean);
+      const posters = [...new Set([my_poster, official_poster].filter(Boolean))];
       if (posters.length) data.myPoster = posters;
 
       // Extrai arrays multi-select (studios, tags) do formulário
