@@ -2,7 +2,7 @@
 // Dependências: itemCard.js para cards, content.js para layout base, html/date/episodes para detalhes
 import { render_main } from "./content.js";
 import { render_item_card } from "../components/itemCard.js";
-import { escape_html, poster_url } from "../utils/html.js";
+import { escape_html, render_poster_image } from "../utils/html.js";
 import { format_date } from "../utils/date.js";
 import { render_episodes } from "../utils/episodes.js";
 
@@ -50,13 +50,11 @@ export function render_random_item(item) {
     ? `<div class="py-2 border-b border-zinc-800">${render_episodes(item.episodesSeen, item.episodes)}</div>`
     : "";
 
+  const cover_img = render_poster_image(item, { class_name: "h-64 object-contain", loading: "eager" });
+
   return `
     <div class="flex flex-col gap-4" onclick="window.location.hash = '/detail/${item.id}'">
-      ${poster_url(item)
-      ? `<div class="w-full max-h-64 overflow-hidden rounded flex justify-center cursor-pointer" >
-            <img src="${escape_html(poster_url(item))}" alt="Capa" class="h-64 object-contain" />
-          </div>`
-      : ""}
+      ${cover_img ? `<div class="w-full max-h-64 overflow-hidden rounded flex justify-center cursor-pointer">${cover_img}</div>` : ""}
       <h3 class="text-2xl font-bold text-center">${escape_html(item.name)}</h3>
       
     </div>

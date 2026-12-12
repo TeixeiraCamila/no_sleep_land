@@ -1,11 +1,10 @@
 // Card reutilizável de item para grid de listagem
 // Dependências: html.js (escape, capa), date.js (formatação), episodes.js
-import { escape_html, poster_url, render_cover_image } from "../utils/html.js";
+import { escape_html, render_cover_image } from "../utils/html.js";
 
 export function render_item_card(item, { show_status = true, show_date = true, show_type = true, on_click } = {}) {
 
-  const cover_html = render_cover_image(poster_url(item));
-
+  const cover_html = render_cover_image(item);
   const click_handler = on_click
     ? `onclick="${on_click}"`
     : `onclick="window.location.hash = '/detail/${item.id}'"`;

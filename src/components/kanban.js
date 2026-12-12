@@ -1,6 +1,6 @@
 // Componente Kanban: grid de colunas agrupadas por um campo do item
 // (status por padrão; a página Rating agrupa por rating) com cards e filtros por tipo
-import { escape_html, poster_url } from "../utils/html.js";
+import { escape_html, render_poster_image } from "../utils/html.js";
 import { render_main } from "../views/content.js";
 
 // Shell do Kanban: sidebar + container com id derivado da página ("status-container", "rating-container")
@@ -98,10 +98,7 @@ export function render_kanban_card(item, { show_rating = true } = {}) {
     ? `<p class="text-xs text-zinc-500"><span class="text-zinc-400">Progress:</span> ${escape_html(item.progress)}</p>`
     : "";
 
-  const poster = poster_url(item);
-  const cover_html = poster
-    ? `<img src="${escape_html(poster)}" alt="Capa" class="w-full my-0 mx-auto h-40 object-contain mb-2" onerror="this.style.display='none'" />`
-    : "";
+  const cover_html = render_poster_image(item, { class_name: "w-full my-0 mx-auto h-40 object-contain mb-2" });
 
   return `
     <div class="bg-zinc-800 p-3 rounded cursor-pointer hover:bg-zinc-700 transition-all" onclick="window.location.hash = '/detail/${item.id}'">

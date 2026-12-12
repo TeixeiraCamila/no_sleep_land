@@ -1,7 +1,7 @@
 // View de detalhes: template HTML com informações completas do item + ações condicionais
 // Renderiza campos dinamicamente; botões Editar/Deletar aparecem só se logged_in && !is_guest
 import { render_main } from "./content.js";
-import { escape_html, poster_url } from "../utils/html.js";
+import { escape_html, render_poster_image } from "../utils/html.js";
 import { format_date } from "../utils/date.js";
 import { render_episodes } from "../utils/episodes.js";
 
@@ -14,7 +14,6 @@ export function render_detail(logged_in) {
 
 // Renderiza conteúdo completo com dados do item e ações conforme permissão
 export function render_detail_content(item, logged_in, is_guest) {
-  console.log("🚀 ~ render_detail_content ~ item, logged_in, is_guest:", item, logged_in, is_guest)
 
   // Botões de ação visíveis apenas para usuários logados (não convidados)
   const action_buttons =
@@ -34,10 +33,9 @@ export function render_detail_content(item, logged_in, is_guest) {
     ${item.episodes || item.episodesSeen ? `<div class="py-2 border-b border-zinc-800">${render_episodes(item.episodesSeen, item.episodes)}</div>` : ""}
   `;
 
-  // Capa em destaque no topo (pôster do usuário; cai para o oficial se faltar)
-  const cover_display = `
-    ${poster_url(item) ? `<div class="flex justify-center mb-6 mt-6"><img src="${escape_html(poster_url(item))}" alt="Cover of ${escape_html(item.name)}" class="max-h-96 object-contain border border-zinc-800" onerror="this.parentElement.style.display='none'" /></div>` : ""}
-  `;
+  // Capa em destaque no topo (pôster do usuário; cai para o oficial se faltar/quebrar)
+  const cover_img = render_poster_image(item, { alt: `Cover of ${item.name}`, class_name: "max-h-96 object-contain border border-zinc-800", loading: "eager" });
+  const cover_display = cover_img ? `<div class="flex justify-center mb-6 mt-6">${cover_img}</div>` : "";
 
   // Sinopse vinda da OMDB (campo Plot), exibida por último
   const plot_display = `

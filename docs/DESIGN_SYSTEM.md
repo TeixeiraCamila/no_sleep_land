@@ -295,7 +295,7 @@ Presente:
 - `index.html` com `lang="pt-BR"`, meta description, viewport.
 - Login: `label for`, `autocomplete`, `required`, erro com `role="alert" aria-live="polite"`.
 - Poster: `label for` em todos os campos, toast `role="status" aria-live="polite"`.
-- `alt` em imagens ("Capa", "Prévia da capa", "Pôster") + fallback `onerror`.
+- `alt` em imagens ("Capa de {nome}" nos cards, "Prévia da capa", "Pôster") + fallback `onerror` em cadeia (`myPoster` → `oficialPoster` → demais `coverUrls`, via `poster_image_fallback` em `utils/html.js`); cards em grid usam `loading="lazy"`, detalhe/modal usam `eager`.
 - Controles são `<button>` reais com `type` correto e `disabled`.
 - Contraste do tema escuro (fundo `#0a0a0a`, texto branco); `focus:border-white` nos inputs.
 
