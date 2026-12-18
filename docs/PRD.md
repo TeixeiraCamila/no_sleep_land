@@ -197,12 +197,12 @@ Escrita só de quem tem o código; leitura aberta.
 
 #### Fluxo do usuário:
 
-Sem sessão → guard do router manda para `#/login` → email + código → `POST /api/auth/login` → `{ token, user }` em `localStorage` → `#/list`. Ou botão **Visitante** → `IS_GUEST=true`, sem token → `#/list`. No boot, `validateSession()` chama `GET /api/auth/me`; qualquer 401 fora do login limpa a sessão e volta ao login.
+Sem sessão → guard do router manda para `#/` (ou `#/home`) → sequência animada (loader → interlúdio → frase), exibida mesmo com sessão ativa → scroll na frase entra como visitante (`IS_GUEST=true`, sem token) → `#/list`. O formulário de login do responsável fica somente em `#/login`; email + código → `POST /api/auth/login` → `{ token, user }` em `localStorage` → `#/list`. No boot, `validateSession()` chama `GET /api/auth/me`; qualquer 401 fora do login limpa a sessão e volta para `#/`.
 
 #### Critérios de aceite:
 
 - Visitante: UI esconde "+ Add", bloqueia `#/create`/`#/edit`, detalhe mostra "Guest: view-only"; o backend responde 401 se tentar por URL.
-- Logado em `#/login` → redireciona para `#/list`.
+- `#/` e `#/home` exibem a sequência mesmo logado; logado em `#/login` → redireciona para `#/list`.
 - Erro de login exibe a mensagem do backend ("O código não confere.") — rotas `/api/auth/*` ficam fora do redirete automático de 401.
 
 ---

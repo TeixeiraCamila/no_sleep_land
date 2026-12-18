@@ -24,9 +24,9 @@ Session (front):
 
 Guards:
 
-- Router: sem sessão → `#/login`; logado em `#/login` → `#/list`.
+- Router: sem sessão fora de `#/`, `#/home` ou `#/login` → `#/`; logado em `#/login` → `#/list`.
 - Wrapper `auth_request`: sem token → `Error("Você precisa entrar na sua conta para fazer isso.")` **antes** do fetch.
-- Runtime: **qualquer `401`** fora de `POST /api/auth/login` → `persist_session()` (limpa tudo) → `#/login`.
+- Runtime: **qualquer `401`** fora de `POST /api/auth/login` → `persist_session()` (limpa tudo) → `#/`.
 
 ---
 

@@ -23,8 +23,8 @@ export const state = {
   type_filter: null,
 };
 
-// remove usuário do localStorage e redireciona para lista
+// remove usuário do localStorage e volta para a raiz (tela de login)
 export async function handle_logout() {
   logout();
-  window.location.hash = "/list";
+  window.location.hash = "/";
 }

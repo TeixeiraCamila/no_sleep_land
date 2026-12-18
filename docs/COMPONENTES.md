@@ -214,14 +214,15 @@ registerPages({
 | `#/detail/:id` | `detail` | `renderDetailPage` |
 | `#/create` | `create` | `renderFormPage` |
 | `#/edit/:id` | `edit` | `renderFormPage` |
-| `#/login` | `login` | `renderLoginPage` |
+| `#/` / `#/home` | `home` | `renderHomePage` (sequência animada) |
+| `#/login` | `login` | `renderLoginPage` (formulário) |
 | `#/status` | `status` | `renderStatusPage` |
 | `#/noCover` | `noCover` | `renderNoCoverPage` |
 | `#/watchNext` | `watchNext` | `renderWatchNextPage` |
 
 ### Guard de Autenticação
 
-O router redireciona para `/login` se o usuário não estiver autorizado. Usuários logados não veem a página de login.
+O router redireciona para `#/` se o usuário não estiver autorizado fora das rotas públicas. Usuários logados não veem o formulário de login (`#/login` → `#/list`).
 
 ---
 

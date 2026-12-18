@@ -18,6 +18,11 @@ export function register_pages(pages) {
 
 // Mapa de rotas: cada entrada extrai rota e parâmetros das partes da URL
 const route_map = {
+  // Tela principal: sequência animada (loader → interlúdio → frases)
+  "": () => ({ route: "home", params: {} }),
+  home: () => ({ route: "home", params: {} }),
+  // Formulário de login do responsável
+  login: () => ({ route: "login", params: {} }),
   // Rota list: extrai termo de busca da URL (ex: #/list/search=harry)
   list: (parts) => {
     const search_param = parts.find((p) => p.startsWith("search="));
@@ -31,7 +36,6 @@ const route_map = {
   detail: (parts) => ({ route: "detail", params: { id: parts[1] } }),
   create: () => ({ route: "create", params: {} }),
   edit: (parts) => ({ route: "edit", params: { id: parts[1] } }),
-  login: () => ({ route: "login", params: {} }),
   status: () => ({ route: "status", params: {} }),
   studios: () => ({ route: "studios", params: {} }),
   noCover: () => ({ route: "noCover", params: {} }),
@@ -59,21 +63,23 @@ export async function init_router() {
 
     const logged_in = is_logged_in();
     const first_part = parts[0] || "";
+    // Rotas públicas: tela principal (raiz/home) e formulário de login
+    const is_public_route = first_part === "" || first_part === "home" || first_part === "login";
 
-    // Redireciona para login se não autorizado
-    if (!is_authorized() && first_part !== "login") {
-      window.location.hash = "/login";
+    // Redireciona para a tela principal se não autorizado
+    if (!is_authorized() && !is_public_route) {
+      window.location.hash = "/";
       return;
     }
 
-    // Usuário logado não precisa ver login
+    // Usuário logado não precisa ver o formulário de login
     if (logged_in && first_part === "login") {
       window.location.hash = "/list";
       return;
     }
 
     // Lookup no mapa de rotas (fallback para list se não encontrado)
-    const matcher = route_map[parts[0]];
+    const matcher = route_map[first_part];
     const { route, params } = matcher ? matcher(parts) : { route: "list", params: {} };
 
     // Atualiza estado global com rota e parâmetros atuais

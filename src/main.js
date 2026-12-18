@@ -9,7 +9,7 @@ import { init_toggle_sidebar } from "./components/sidebar.js";
 import { render_list_page } from "./pages/list.js";
 import { render_detail_page } from "./pages/detail.js";
 import { render_form_page } from "./pages/form.js";
-import { render_login_page } from "./pages/login.js";
+import { render_home_page, render_login_page } from "./pages/login.js";
 import { render_status_page } from "./pages/status.js";
 import { render_studios_page } from "./pages/studios.js";
 import { render_no_cover_page } from "./pages/noCover.js";
@@ -92,6 +92,7 @@ window.clear_cover_upload = function () {
 
 // Registra todas as rotas no router (mapeia nome → função de página)
 register_pages({
+  home: render_home_page,
   list: render_list_page,
   detail: render_detail_page,
   create: render_form_page,

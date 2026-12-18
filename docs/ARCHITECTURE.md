@@ -139,7 +139,7 @@ Escrita (ex.: editar item):
 2. `auth_request(PATCH /api/entertainment/:id)` com Bearer; sem token → erro **antes** do fetch.
 3. Backend: `require_auth` valida JWT → Zod update → `map_properties` → `pages.update` → `clear_cache('entertainment')`.
 4. Resposta = DTO do item → front navega para `#/list` (refetch na próxima visita da rota).
-5. Qualquer 401 no caminho → front limpa sessão e manda para `#/login`.
+5. Qualquer 401 no caminho → front limpa sessão e manda para `#/`.
 
 ---
 
@@ -312,8 +312,8 @@ Toasts próprios ("Erro na busca", "Falha no envio: …"); o restante do app nã
 
 **Autenticação falhar:**
 
-- Sem sessão → guard do router manda para `#/login`.
-- Token expirado → `validateSession()` no boot detecta (`GET /api/auth/me`) e limpa; em runtime, **qualquer 401** fora de `POST /api/auth/login` limpa a sessão e redireciona para `#/login`.
+- Sem sessão fora das rotas públicas → guard do router manda para `#/` (tela principal/sequência).
+- Token expirado → `validateSession()` no boot detecta (`GET /api/auth/me`) e limpa; em runtime, **qualquer 401** fora de `POST /api/auth/login` limpa a sessão e redireciona para `#/`.
 - Código errado no login → `401` com a mensagem do backend exibida no formulário (login fica fora do redirete automático).
 - Rotas de auth ausentes (envs `AUTH_*` não configuradas) → `/api/auth/*` não é registrada → 404 "Rota não encontrada".
 

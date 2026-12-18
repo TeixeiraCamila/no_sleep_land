@@ -148,6 +148,7 @@ Em `src/components/sidebar.js` - adicionar no nav:
 | `#/detail/123` | detail | renderDetailPage |
 | `#/create` | create | renderFormPage |
 | `#/edit/456` | edit | renderFormPage |
+| `#/` | home | renderHomePage |
 | `#/login` | login | renderLoginPage |
 | `#/status` | status | renderStatusPage |
 | `#/noCover` | noCover | renderNoCoverPage |

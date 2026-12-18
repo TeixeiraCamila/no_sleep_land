@@ -1,5 +1,5 @@
-// View de login: escolha inicial (visitante ou responsável) antes do formulário
-export function render_login(logged_in, mode = "choice") {
+// View de login: estado já logado ou formulário do responsável
+export function render_login(logged_in) {
   if (logged_in) {
     return `
       <div class="min-h-screen flex flex-col items-center justify-center p-8">
@@ -12,29 +12,12 @@ export function render_login(logged_in, mode = "choice") {
     `;
   }
 
-  // Modo escolha: visitante entra sem token; responsável vai ao formulário
-  if (mode === "choice") {
-    return `
-      <div class="login__page min-h-screen flex items-center p-8 justify-center">
-        <div class="login__page--container w-full max-w-md p-8 border border-zinc-700">
-          <p class="text-sm text-zinc-400 mb-6 text-center">Como você quer acessar?</p>
-          <div class="flex flex-col gap-3">
-            <button id="login-guest" type="button" class="cursor-pointer w-full py-3 border border-[#F5F2ED] hover:bg-[#F5F2ED] hover:text-black transition-all">Visitante</button>
-            <button id="login-admin" type="button" class="cursor-pointer w-full py-3 border border-zinc-700 text-zinc-300 hover:border-[#F5F2ED] hover:text-[#F5F2ED] transition-all">Responsável</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  // Modo formulário: só email + código; o backend decide se confere
+  // Formulário do responsável: só email + código; o backend decide se confere
   return `
     <div class="login__page min-h-screen flex items-center p-8 justify-center">
       <div class="login__page--container w-full max-w-md p-8 border border-zinc-700">
         <button id="login-back" type="button" class="mb-4 text-sm text-zinc-400 hover:text-[#F5F2ED] cursor-pointer transition-all">← Voltar</button>
         <h1 class="text-2xl font-bold mb-6 text-center">Login do responsável</h1>
-
-        
 
         <form id="login-form" class="space-y-4">
           <div>

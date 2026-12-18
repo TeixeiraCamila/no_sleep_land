@@ -10,7 +10,7 @@ Define como a aplicação é validada. O projeto **não tem suíte de testes aut
 
 Funcionalidade crítica:
 
-- Guard de sessão: sem sessão → `#/login`; visitante lê e **não** escreve; 401 limpa sessão.
+- Guard de sessão: sem sessão → `#/`; visitante lê e **não** escreve; 401 limpa sessão.
 - Listagem: busca server-side, filtro de status, paginação "Carregar mais".
 - CRUD: criação/edição com condicionais do Alpine (Nota só em Done, Episódios Assistidos em Watching/Done, datas sempre visíveis, Filme força só o Total em 1, criação 0/1 → progresso 0) e payload correto.
 - Kanban: colunas das opções do schema, filtro de tipo, clique → detalhe.
@@ -64,15 +64,15 @@ tests/
 
 ### Fluxo A — Boot e guard
 
-Passos: abrir `#/list` sem sessão; logar; recarregar em `#/login`.
+Passos: abrir `#/list` sem sessão; logar em `#/login`; recarregar em `#/` e `#/home`.
 
-Esperado: redirect automático para `#/login`; logado em `#/login` → `#/list`; com token expirado, `validateSession()` limpa no boot.
+Esperado: redirect automático para `#/` (sequência); logado em `#/login` → `#/list`; `#/` e `#/home` mostram loader/interlúdio/frases mesmo logado; com token expirado, `validateSession()` limpa no boot.
 
 ### Fluxo B — Login e visitante
 
-Passos: código errado → certo; depois "Visitante" → tentar `#/create` pela URL.
+Passos: concluir a sequência da raiz (`#/` ou `#/home`) com scroll até abrir `#/list` como visitante → tentar `#/create` pela URL; depois Login da sidebar (`#/login`) → código errado → certo.
 
-Esperado: código errado mostra "O código não confere." (sem redirete); sucesso entra com "+ Add" visível; visitante vê "Restricted Access" e não consegue escrever por URL (`401` → volta ao login).
+Esperado: visitante vê "Restricted Access" e não consegue escrever por URL (`401` → volta para `#/`); código errado mostra "O código não confere." (sem redirete); sucesso entra com "+ Add" visível.
 
 ### Fluxo C — Listagem, busca e filtro
 
@@ -102,7 +102,7 @@ Esperado: só `Plan to watch`; modal abre/fecha; item leva ao detalhe.
 
 Passos: limpar `SESSION_TOKEN` com a página aberta e tentar salvar um form; tentar `DELETE` sem token via console.
 
-Esperado: "Você precisa entrar na sua conta para fazer isso." (antes do fetch) e/ou `401` do backend → sessão limpa → `#/login`.
+Esperado: "Você precisa entrar na sua conta para fazer isso." (antes do fetch) e/ou `401` do backend → sessão limpa → `#/`.
 
 ---
 

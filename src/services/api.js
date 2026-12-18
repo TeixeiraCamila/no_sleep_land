@@ -67,12 +67,13 @@ async function api_request(url, options = {}, require_auth = false) {
     const response = await fetch(`${API_BASE}${url}`, { ...options, headers });
 
     // 401 fora do login = token expirado ou revogado: derruba a sessão e volta
-    // para a tela de login. Só o POST /api/auth/login fica de fora, porque o
-    // 401 dele é "código errado" e a mensagem precisa aparecer no formulário.
+    // para a raiz (tela de login). Só o POST /api/auth/login fica de fora,
+    // porque o 401 dele é "código errado" e a mensagem vai ao formulário.
     if (response.status === 401 && url !== "/api/auth/login") {
       persist_session();
-      if (window.location.hash !== "#/login") {
-        window.location.hash = "/login";
+      const hash = window.location.hash;
+      if (hash !== "" && hash !== "#" && hash !== "#/") {
+        window.location.hash = "/";
       }
     }
 

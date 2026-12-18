@@ -69,7 +69,7 @@ Regras:
 - Sessão no `localStorage`: `SESSION_TOKEN` (JWT, 30 dias), `SESSION_USER` (JSON) e `IS_GUEST` (visitante). Espelhados em memória em `services/api.js` para os guards serem síncronos.
 - Guarda de sessão: `isLoggedIn()`/`isGuest()`/`isAuthorized()`. Visitante é **somente leitura** — a UI esconde os controles de escrita e o backend responde `401` se ele tentar por URL.
 - `validateSession()` chama `GET /api/auth/me` no boot: um token expirado no `localStorage` não passa por sessão válida.
-- Qualquer `401` fora do `POST /api/auth/login` limpa a sessão e volta para `/login`.
+- Qualquer `401` fora do `POST /api/auth/login` limpa a sessão e volta para a raiz (`#/`). O formulário de login fica em `#/login`; a tela principal (`#/` ou `#/home`) mostra a sequência animada mesmo logada.
 - O front **não** consome mais `GET /api/users`: o navegador não conhece a lista de usuários nem o código, só o token.
 - Utilitários puros em `src/utils/` (html, images, date, episodes, search, autocomplete, country)
 - `VITE_API_URL` do `.env` como origem da API; os caminhos já começam com `/api`, então o prefixo não é duplicado.

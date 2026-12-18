@@ -96,7 +96,7 @@ Use:
 
 - `throw new Error(mensagem_pt_BR)` nos serviços; quem chama captura e exibe na tela (`"Erro ao carregar listagem: ${error.message}"`) ou em `alert("Erro: " + error.message)` no form.
 - A mensagem do backend (`error_data.message`) chega intacta via `api_request`: `error_data.message || "HTTP Error <status>: <statusText>"`.
-- 401 → tratamento automático no wrapper (limpa sessão + `#/login`), **exceto** `POST /api/auth/login` (erro vai ao formulário).
+- 401 → tratamento automático no wrapper (limpa sessão + `#/`), **exceto** `POST /api/auth/login` (erro vai ao formulário).
 
 Do not:
 

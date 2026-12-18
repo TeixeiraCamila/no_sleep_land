@@ -139,7 +139,7 @@ register_pages({
 
 Notas do router (não precisa reinventar):
 
-- Sem sessão (`!is_authorized()`) → redireciona para `#/login` (só a rota `login` é isenta); logado em `#/login` → `#/list`.
+- Sem sessão (`!is_authorized()`) → redireciona para `#/` (rotas públicas: `#/`, `#/home` e `#/login`); logado em `#/login` → `#/list`; `#/` e `#/home` renderizam a sequência mesmo logado.
 - Rota **desconhecida cai em `list`** (não existe tela 404); rota registrada sem função de render → `console.error` e a tela fica como estava.
 - Depois de cada render o router chama `setup_sidebar_search()` — a busca da sidebar já funciona sem código extra.
 
@@ -170,7 +170,7 @@ Sem este botão a tela só é alcançável por URL (é o caso de `#/noCover`, pe
 - **Leitura** é pública; **escrita** (`create`/`update`/`delete`) sai só com `auth_request` (o wrapper do `services/api.js` já adiciona o `Authorization: Bearer`).
 - Modo **visitante** (`is_guest()`): somente leitura — a UI esconde controles de escrita (botão "+ Add", Edit/Delete) e o backend responde `401` se tentar por URL.
 - Guards síncronos em `services/api.js`: `is_authorized()` (leitura), `is_logged_in()` (escrita), `is_guest()`.
-- Qualquer `401` fora do login limpa a sessão e volta para `#/login` automaticamente — não duplicar essa lógica.
+- Qualquer `401` fora do login limpa a sessão e volta para `#/` automaticamente — não duplicar essa lógica.
 
 ---
 

@@ -10,7 +10,7 @@ Rotas: `src/router.js` (hash router, `route_map`). Regras visuais: `DESIGN_SYSTE
 
 1. `index.html` carrega `/src/main.js` → `DOMContentLoaded` → `Alpine.start()`, `init_toggle_sidebar()`, `init_router()`.
 2. `init_router()` roda `await validate_session()`: se existe `session.token`, chama `GET /api/auth/me`; falhou → `persist_session()` (limpa tudo) e segue para o guard.
-3. Guard do router: sem sessão (`!is_authorized()`) e rota ≠ `#/login` → `window.location.hash = "/login"`; logado em `#/login` → `#/list`.
+3. Guard do router: rotas públicas são a tela principal (`#/` ou `#/home`) e o formulário (`#/login`); sem sessão fora delas → `window.location.hash = "/"`; logado em `#/login` → `#/list`. A tela principal aparece mesmo com sessão ativa.
 4. `handle_hash_change()` renderiza a rota → `setup_sidebar_search()` liga a busca da sidebar.
 
 Rota desconhecida:
@@ -19,21 +19,21 @@ Rota desconhecida:
 
 ---
 
-## Fluxo 1 — Login (email + código)
+## Fluxo 1 — Tela principal (sequência) e login (email + código)
 
-Rota: `#/login`.
+Tela principal: `#/` ou `#/home` (rota pública, exibida mesmo com sessão ativa). Formulário: `#/login`.
 
-1. Já logado → a própria tela mostra "Você já está logado" + botões "Ver Lista"/"Sair".
-2. Tela inicial: loader só com o spinner; ao terminar a animação, desce sozinho para o interlúdio.
-3. Interlúdio (`#login-interlude-screen`): o texto aparece palavra por palavra conforme o scroll para baixo (GSAP) e some na ordem inversa conforme o scroll para cima; só com o texto inteiro visível o próximo scroll para baixo desce para a tela de frase. Busca `GET /api/entertainment/finished-this-year?year=<ano>&pageSize=10` e deixa um rastro de pôsteres **oficiais** aleatórios seguindo o cursor (desktop), com a dica "Move the mouse and see what happens.". O pseudocódigo completo está em `docs/LOGIN_ANIMATIONS.md`.
-4. Tela de frase (`#login-phrase-screen`): faixa no canto inferior com todas as frases de `RANDOM_PHRASES` correndo da direita para a esquerda em loop (GSAP); scroll/toque/setas descem para a escolha.
-5. Escolha de acesso (`.login__page`): **Visitante** ou **Responsável** (formulário).
-6. Preenche **Email** e **Código de acesso** (`required`, `autoComplete` correto).
+1. A tela principal (`#/` / `#/home`) sempre mostra a sequência, mesmo logado ou visitante.
+2. Tela inicial: loader só com o spinner; durante o loader, em paralelo, saem `GET /api/entertainment/stats` e `GET /api/entertainment/finished-this-year?year=<ano>&pageSize=10`. Ao terminar a animação, desce sozinho para o interlúdio.
+3. Interlúdio (`#login-interlude-screen`): o texto aparece palavra por palavra conforme o scroll para baixo (GSAP) e some na ordem inversa conforme o scroll para cima; só com o texto inteiro visível o próximo scroll para baixo desce para a tela de frase. No canto inferior, a faixa `#login-phrase-track` com todas as frases de `RANDOM_PHRASES` corre da direita para a esquerda em loop (GSAP). O pseudocódigo completo está em `docs/LOGIN_ANIMATIONS.md`.
+4. Tela de frase (`#login-phrase-screen`, centralizada com `max-w-6xl`): números da coleção de `/stats` e pilha de pôsteres oficiais no canto que ativa o rastro pelo cursor (desktop). O SVG `src/assets/img/arrow.svg` (400x400, imagem embutida) fica dentro de `#login-phrase-stats`, entra inline com `invert` + `mix-blend-screen` e é posicionado/rotacionado para ligar o 3º bloco de estatística à pilha de pôsteres; o `DrawSVGPlugin` desenha os traços da máscara que revelam a arte, que fica parada ao final. A animação é interrompida ao sair da tela ou redimensionar. Scroll/toque/setas para baixo chamam `handle_guest_login()`: sem sessão grava `IS_GUEST="true"` sem token; com sessão mantém logado/visitante; abre `#/list`.
+5. O formulário de login fica **somente** em `#/login` (botão **Login** da sidebar ou **Sign In** do acesso negado); logado em `#/login` → `#/list`.
+6. Preenche **Email** e **Código de acesso** (`required`, `autoComplete` correto); "← Voltar" retorna a `#/list`.
 7. Submit vazio → "Preencha email e código para entrar."
 8. `auth_api.login(email, codigo)` → `POST /api/auth/login` → `{ token, user }` → `start_session()` grava `SESSION_TOKEN` + `SESSION_USER` → `#/list`.
 9. Erro → mensagem do backend na caixa `role="alert"` (ex.: **"O código não confere."** — rotas `/api/auth/*` ficam fora do redirete automático de 401).
 
-Os gestos de scroll/toque/teclado dessas animações só atuam em `#/login`; ao sair da rota, os listeners globais são removidos e não são chamados nas outras páginas.
+Os gestos de scroll/toque/teclado dessas animações só atuam em `#/` e `#/home`; ao sair dessas rotas, os listeners globais são removidos e não são chamados nas outras páginas.
 
 Sucesso: entra na Lista com sidebar completa (+ Adicionar visível).
 
@@ -41,16 +41,16 @@ Sucesso: entra na Lista com sidebar completa (+ Adicionar visível).
 
 ## Fluxo 2 — Modo visitante (guest)
 
-1. Em `#/login`, botão **Visitante** → `start_guest_session()` → grava `IS_GUEST="true"` **sem token** → `#/list`.
+1. Ao concluir a sequência de `#/` ou `#/home` (scroll/toque/tecla para baixo na tela de frase), `handle_guest_login()` chama `start_guest_session()` se não houver sessão → grava `IS_GUEST="true"` **sem token** → `#/list`.
 2. Leitura normal (listagem, busca, filtro, detalhe, Kanban, watch-next).
 3. Escrita some da UI: sidebar sem "+ Add"; `#/create`/`#/edit` mostram "Restricted Access" + "As a guest, you can only view items."; detalhe: "Guest: view-only" (sem Edit/Delete).
-4. Tentativa por URL/direto: o wrapper de auth lança **"Você precisa entrar na sua conta para fazer isso."** antes do fetch; se chegar no backend sem token → `401` → limpa sessão e manda para `#/login`.
+4. Tentativa por URL/direto: o wrapper de auth lança **"Você precisa entrar na sua conta para fazer isso."** antes do fetch; se chegar no backend sem token → `401` → limpa sessão e manda para `#/`.
 
 ---
 
 ## Fluxo 3 — Logout
 
-`handle_logout()` (botão "Sair" da sidebar ou tela "já logado") → `logout()` limpa token/user/guest → `#/list` (agora como sem sessão → guard leva ao login na navegação seguinte).
+`handle_logout()` (botão "Sair" da sidebar ou tela "já logado") → `logout()` limpa token/user/guest → `#/` (tela principal).
 
 ---
 
@@ -156,7 +156,7 @@ Estados: campos de data podem virar `null` (pré-processador do backend converte
 
 | Fluxo | Loading | Vazio | Erro | Permissão | Sucesso |
 |---|---|---|---|---|---|
-| Boot | — | — | — | redirect `#/login` | rota atual |
+| Boot | — | — | — | redirect `#/` | rota atual |
 | Login | botão desabilitado | — | caixa `role="alert"` | "Você já está logado" | `#/list` |
 | Guest | — | — | — | "Restricted Access"/"Access Denied" | leitura liberada |
 | Lista | "Carregando..." | "Nenhum entretenimento encontrado." | "Erro ao carregar listagem/mais: …" | — | grid |

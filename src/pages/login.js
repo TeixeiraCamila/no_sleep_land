@@ -1,17 +1,45 @@
 // Página de login: loader inicial com frase animada e revelação por scroll
 // O backend valida as credenciais e devolve o token; o front só guarda a sessão
 import gsap from "gsap";
+import DrawSVGPlugin from "gsap/DrawSVGPlugin";
 import {
   auth_api,
   entertainment_api,
+  is_guest,
   is_logged_in,
   start_guest_session,
   start_session,
 } from "../services/api.js";
 import { render_login } from "../views/login.js";
 import { escape_html } from "../utils/html.js";
+import arrow_svg_raw from "../assets/img/arrow.svg?raw";
 
-// Citações do marquee da tela de frase (fala + filme de origem)
+gsap.registerPlugin(DrawSVGPlugin);
+
+// Seta inline (o DrawSVGPlugin só atua em SVG no DOM) com máscara de traços
+const ARROW_SVG_MARKUP = arrow_svg_raw
+  .replace(/<\?xml[^>]*\?>/i, "")
+  .replace(/<!DOCTYPE[^>]*>/i, "")
+  .replace(
+    /<svg[^>]*>/i,
+    `<svg id="login-phrase-arrow" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet"
+      class="pointer-events-none absolute left-0 top-0 h-[400px] w-[400px] max-w-none opacity-75 invert mix-blend-screen"
+      style="visibility: hidden;" aria-hidden="true">
+      <defs>
+        <mask id="login-phrase-arrow-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse"
+          x="0" y="0" width="400" height="400">
+          <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+            <path data-arrow-draw d="M 40 38 C 32 95 35 180 31 270 C 29 295 34 315 52 328" stroke-width="32" />
+            <path data-arrow-draw d="M 26 326 L 350 326" stroke-width="30" />
+            <path data-arrow-draw d="M 334 290 L 374 324 L 338 361" stroke-width="32" />
+          </g>
+        </mask>
+      </defs>
+      <g mask="url(#login-phrase-arrow-mask)">`
+  )
+  .replace(/<\/svg>\s*$/i, "</g></svg>");
+
+// Citações do marquee da tela de interlúdio (fala + filme de origem)
 const RANDOM_PHRASES = [
   {
     movie: "Spirited Away",
@@ -121,95 +149,94 @@ function render_login_loader() {
 // Limpeza da instância atual dos listeners globais (null fora da sequência)
 let active_login_scroll_cleanup = null;
 
-// Encerra os listeners globais do login para não vazarem para outras rotas
+// Encerra os listeners globais da tela principal para não vazarem para outras rotas
 function cleanup_login_scroll_listeners() {
   active_login_scroll_cleanup?.();
 }
 
-// Sequência do login deslogado: loader → interlúdio → frase → escolha de acesso
+// Formulário do responsável: o backend valida e devolve o token da sessão
 export async function render_login_page() {
   const app = document.getElementById("app");
   if (!app) return;
   cleanup_login_scroll_listeners();
 
-  // Escolha visitante/responsável e os cliques de cada opção
-  const render_choice = () => {
-    app.innerHTML = render_login(false, "choice");
-    document.getElementById("login-guest")?.addEventListener("click", handle_guest_login);
-    document.getElementById("login-admin")?.addEventListener("click", render_admin_form);
-  };
-
-  // Formulário do responsável: o backend valida e devolve o token da sessão
-  const render_admin_form = () => {
-    app.innerHTML = render_login(false, "admin");
-    document.getElementById("login-back")?.addEventListener("click", render_choice);
-    setup_five_star_reveal();
-
-    const form = document.getElementById("login-form");
-    const error_el = document.getElementById("login-error");
-    const submit_btn = document.getElementById("login-submit");
-    if (!form) return;
-
-    // Erro aparece no formulário, sem trocar de tela nem perder o digitado
-    const show_error = (message) => {
-      if (error_el) {
-        error_el.textContent = message;
-        error_el.classList.remove("hidden");
-      }
-    };
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const form_data = new FormData(form);
-      const email = String(form_data.get("email") || "").trim();
-      const codigo = String(form_data.get("codigo") || "").trim();
-
-      if (!email || !codigo) {
-        show_error("Preencha email e código para entrar.");
-        return;
-      }
-
-      if (submit_btn) {
-        submit_btn.disabled = true;
-        submit_btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><span id="login-submit-spinner" class="inline-block w-4 h-4 border-2 border-zinc-500 border-t-[#F5F2ED] rounded-full" aria-hidden="true"></span>Entrando...</span>`;
-        // Giro do spinner do botão em GSAP, sem depender de keyframe CSS
-        const submit_spinner = document.getElementById("login-submit-spinner");
-        if (submit_spinner) {
-          gsap.to(submit_spinner, {
-            rotation: 360,
-            duration: 0.8,
-            ease: "none",
-            repeat: -1,
-            transformOrigin: "50% 50%",
-          });
-        }
-      }
-      error_el?.classList.add("hidden");
-
-      try {
-        const { token, user } = await auth_api.login(email, codigo);
-        start_session({ token, user });
-        window.location.hash = "/list";
-      } catch (error) {
-        // A mensagem do backend ("O código não confere.") chega intacta:
-        // rotas /api/auth/* não disparam o redirete automático do 401.
-        show_error(error.message);
-        if (submit_btn) {
-          // Encerra o giro antes de restaurar o texto do botão
-          const submit_spinner = document.getElementById("login-submit-spinner");
-          if (submit_spinner) gsap.killTweensOf(submit_spinner);
-          submit_btn.disabled = false;
-          submit_btn.textContent = "Entrar";
-        }
-      }
-    });
-  };
-
   if (is_logged_in()) {
     app.innerHTML = render_login(true);
     return;
   }
+
+  app.innerHTML = render_login(false);
+  document.getElementById("login-back")?.addEventListener("click", () => {
+    window.location.hash = "/list";
+  });
+  setup_five_star_reveal();
+
+  const form = document.getElementById("login-form");
+  const error_el = document.getElementById("login-error");
+  const submit_btn = document.getElementById("login-submit");
+  if (!form) return;
+
+  // Erro aparece no formulário, sem trocar de tela nem perder o digitado
+  const show_error = (message) => {
+    if (error_el) {
+      error_el.textContent = message;
+      error_el.classList.remove("hidden");
+    }
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const form_data = new FormData(form);
+    const email = String(form_data.get("email") || "").trim();
+    const codigo = String(form_data.get("codigo") || "").trim();
+
+    if (!email || !codigo) {
+      show_error("Preencha email e código para entrar.");
+      return;
+    }
+
+    if (submit_btn) {
+      submit_btn.disabled = true;
+      submit_btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><span id="login-submit-spinner" class="inline-block w-4 h-4 border-2 border-zinc-500 border-t-[#F5F2ED] rounded-full" aria-hidden="true"></span>Entrando...</span>`;
+      // Giro do spinner do botão em GSAP, sem depender de keyframe CSS
+      const submit_spinner = document.getElementById("login-submit-spinner");
+      if (submit_spinner) {
+        gsap.to(submit_spinner, {
+          rotation: 360,
+          duration: 0.8,
+          ease: "none",
+          repeat: -1,
+          transformOrigin: "50% 50%",
+        });
+      }
+    }
+    error_el?.classList.add("hidden");
+
+    try {
+      const { token, user } = await auth_api.login(email, codigo);
+      start_session({ token, user });
+      window.location.hash = "/list";
+    } catch (error) {
+      // A mensagem do backend ("O código não confere.") chega intacta:
+      // rotas /api/auth/* não disparam o redirete automático do 401.
+      show_error(error.message);
+      if (submit_btn) {
+        // Encerra o giro antes de restaurar o texto do botão
+        const submit_spinner = document.getElementById("login-submit-spinner");
+        if (submit_spinner) gsap.killTweensOf(submit_spinner);
+        submit_btn.disabled = false;
+        submit_btn.textContent = "Entrar";
+      }
+    }
+  });
+}
+
+// Sequência da tela principal (rota / ou /home): loader → interlúdio → frase → listagem
+export async function render_home_page() {
+  const app = document.getElementById("app");
+  if (!app) return;
+  cleanup_login_scroll_listeners();
 
   // Estado da sequência animada: tela atual e travas de transição/reveal
   let current_view = "loader";
@@ -217,29 +244,36 @@ export async function render_login_page() {
   let transitioning = false;
   let touch_start_y = 0;
   let interlude_reveal = null;
-  // Cache dos /stats exibidos sobre o marquee (voltar à tela não refaz o fetch)
-  let phrase_stats = null;
+  // Promessas da tela de frase, preenchidas já durante o loader
+  let phrase_stats_request = null;
+  let phrase_posters_request = null;
+  // Animação GSAP e estado visível da seta da tela de frase
+  let phrase_arrow_animation = null;
+  let phrase_arrow_visible = false;
 
-  // Scroll/toque/teclado do login só valem enquanto a rota atual é /login
-  const is_login_route = () => {
+  // Interrompe a animação da seta e a esconde ao sair da tela de frase
+  function stop_phrase_arrow() {
+    phrase_arrow_animation?.kill();
+    phrase_arrow_animation = null;
+    phrase_arrow_visible = false;
+    const arrow = document.getElementById("login-phrase-arrow");
+    if (arrow) arrow.style.visibility = "hidden";
+  }
+
+  // Scroll/toque/teclado só valem nas rotas da tela principal (/ ou /home)
+  const is_home_route = () => {
     const route = window.location.hash.replace(/^#\/?/, "").split("/")[0].split("?")[0];
-    return route === "login";
+    return route === "" || route === "home";
   };
 
-  // Tela de frase: marquee no rodapé, números da coleção e rastro de pôsteres
+  // Tela de frase: números da coleção e rastro de pôsteres
   const show_phrase_view = (animate = true) => {
+    stop_phrase_arrow();
     current_view = "phrase";
-    // Faixa com todas as frases do array, duplicada para o loop sem corte
-    const phrases_html = RANDOM_PHRASES.map(
-      (item) =>
-        `${escape_html(item.quote)} — <span class="text-zinc-500">${escape_html(item.movie)}</span>`
-    ).join('<span class="mx-10 text-zinc-600">•</span>');
     app.innerHTML = `
-      <section id="login-phrase-screen" class="relative min-h-screen overflow-hidden bg-[#0a0a0a]">
-        <div id="login-phrase-stats" class="pointer-events-none absolute inset-0 flex flex-wrap items-center justify-center content-center gap-8 px-6 pb-20 text-center md:gap-14"></div>
-        <div id="login-phrase-track" class="absolute bottom-6 left-0 flex w-max whitespace-nowrap text-lg md:text-2xl text-zinc-300">
-          <p id="login-loader-phrase" class="pr-16">${phrases_html}</p>
-          <p aria-hidden="true" class="pr-16">${phrases_html}</p>
+      <section id="login-phrase-screen" class="relative mx-auto min-h-screen w-full max-w-6xl overflow-hidden bg-[#0a0a0a]">
+        <div id="login-phrase-stats" class="pointer-events-none absolute inset-0 flex flex-wrap items-center justify-center content-center gap-8 px-6 pb-20 text-center md:gap-14">
+          ${ARROW_SVG_MARKUP}
         </div>
       </section>
     `;
@@ -252,9 +286,9 @@ export async function render_login_page() {
         { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", clearProps: "transform" }
       );
     }
-    start_phrase_marquee();
     setup_cursor_poster(document.getElementById("login-phrase-screen"));
     setup_phrase_stats();
+    window.addEventListener("resize", draw_phrase_arrow);
   };
 
   // Faz a faixa de frases correr da direita para a esquerda em loop
@@ -268,18 +302,119 @@ export async function render_login_page() {
     );
   }
 
+  // Posiciona e anima a seta (arrow.svg) do 3º bloco de estatística até a pilha
+  function draw_phrase_arrow() {
+    const section = document.getElementById("login-phrase-screen");
+    const arrow = document.getElementById("login-phrase-arrow");
+    const stats = document.getElementById("login-phrase-stats");
+    const stack = document.getElementById("login-phrase-poster-stack");
+    const source = stats?.querySelectorAll(":scope > div")[2];
+    if (!section || !arrow || !source || !stack) {
+      stop_phrase_arrow();
+      return;
+    }
+
+    const box = section.getBoundingClientRect();
+    const from = source.getBoundingClientRect();
+    const to = stack.getBoundingClientRect();
+    if (!box.width || !box.height || !to.width || !to.height) {
+      stop_phrase_arrow();
+      return;
+    }
+
+    const source_cx = from.left + from.width / 2 - box.left;
+    const source_cy = from.top + from.height / 2 - box.top;
+    const target_cx = to.left + to.width / 2 - box.left;
+    const target_cy = to.top + to.height / 2 - box.top;
+    const delta_x = target_cx - source_cx;
+    const delta_y = target_cy - source_cy;
+    const distance = Math.hypot(delta_x, delta_y);
+    if (distance < 24) {
+      stop_phrase_arrow();
+      return;
+    }
+
+    // Ponto em que a reta entre os centros cruza a borda do retângulo
+    const edge_point = (cx, cy, width, height, tx, ty) => {
+      const dx = tx - cx;
+      const dy = ty - cy;
+      const scale = Math.min(
+        dx ? width / 2 / Math.abs(dx) : Infinity,
+        dy ? height / 2 / Math.abs(dy) : Infinity
+      );
+      return { x: cx + dx * scale, y: cy + dy * scale };
+    };
+
+    const start = edge_point(source_cx, source_cy, from.width, from.height, target_cx, target_cy);
+    const end = edge_point(target_cx, target_cy, to.width, to.height, source_cx, source_cy);
+    const ux = delta_x / distance;
+    const uy = delta_y / distance;
+    // Desloca a seta para a esquerda sem alterar ângulo nem escala
+    const shift_x = -box.width * 0.05;
+    const x1 = start.x + ux * 14 + shift_x;
+    const y1 = start.y + uy * 14;
+    const x2 = end.x - ux * 8 + shift_x;
+    const y2 = end.y - uy * 8;
+    const span_x = x2 - x1;
+    const span_y = y2 - y1;
+    const span = Math.hypot(span_x, span_y);
+    if (span < 24) {
+      stop_phrase_arrow();
+      return;
+    }
+
+    // Pontos de cauda e ponta da arte original (viewBox 400x400)
+    const arrow_tail = { x: 40, y: 38 };
+    const arrow_tip = { x: 374, y: 324 };
+    const arrow_dx = arrow_tip.x - arrow_tail.x;
+    const arrow_dy = arrow_tip.y - arrow_tail.y;
+    const angle = Math.atan2(span_y, span_x) - Math.atan2(arrow_dy, arrow_dx);
+    const scale = span / Math.hypot(arrow_dx, arrow_dy);
+    const base_x = x1 - arrow_tail.x;
+    const base_y = y1 - arrow_tail.y;
+    const angle_deg = (angle * 180) / Math.PI;
+    const mask_paths = arrow.querySelectorAll("[data-arrow-draw]");
+
+    // Reposicionar (resize ou dados tardios) não repete a revelação
+    phrase_arrow_animation?.kill();
+    phrase_arrow_animation = null;
+    gsap.set(arrow, {
+      x: base_x,
+      y: base_y,
+      rotation: angle_deg,
+      scale,
+      transformOrigin: `${arrow_tail.x}px ${arrow_tail.y}px`,
+      visibility: "visible",
+    });
+
+    if (phrase_arrow_visible) {
+      gsap.set(mask_paths, { drawSVG: "100%" });
+      return;
+    }
+    phrase_arrow_visible = true;
+
+    // DrawSVG desenha os traços da máscara e a seta permanece parada ao fim
+    gsap.set(mask_paths, { drawSVG: "0%" });
+    phrase_arrow_animation = gsap.timeline();
+    mask_paths.forEach((path, index) => {
+      phrase_arrow_animation.to(
+        path,
+        {
+          drawSVG: "100%",
+          duration: index === mask_paths.length - 1 ? 1.4 : 0.65,
+          ease: "power1.inOut",
+        },
+        index === 0 ? 0 : "-=0.08"
+      );
+    });
+  }
+
   // Números da coleção do /stats sobre a tela da frase; falha de rede fica silenciosa
   async function setup_phrase_stats() {
     const container = document.getElementById("login-phrase-stats");
     if (!container) return;
 
-    try {
-      if (!phrase_stats) phrase_stats = await entertainment_api.stats();
-    } catch {
-      return;
-    }
-
-    const stats = phrase_stats;
+    const stats = await phrase_stats_request;
     // A tela pode ter saído durante o fetch: não escreve em DOM descartado
     if (!container.isConnected || current_view !== "phrase" || !stats) return;
 
@@ -293,33 +428,38 @@ export async function render_login_page() {
     if (stats.itemsWithRating > 0) stats_items.push({ value: `${stats.averageRating} ★`, label: "Average rating" });
     if (!stats_items.length) return;
 
-    container.innerHTML = stats_items
-      .map(
-        (item) => `
+    container.insertAdjacentHTML(
+      "beforeend",
+      stats_items
+        .map(
+          (item) => `
       <div>
         <p class="text-3xl md:text-5xl font-semibold text-white">${escape_html(String(item.value))}</p>
         <p class="mt-1 text-[11px] md:text-xs uppercase tracking-widest text-zinc-500">${escape_html(item.label)}</p>
       </div>`
-      )
-      .join("");
-    // Entrada suave dos números, sem competir com o marquee em movimento
-    gsap.fromTo(container, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
+        )
+        .join("")
+    );
+    // Entrada suave apenas dos números, sem tocar na seta nem competir com o marquee
+    gsap.fromTo(
+      container.querySelectorAll(":scope > div"),
+      { opacity: 0, y: 16 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        ease: "power2.out",
+        onComplete: draw_phrase_arrow,
+      }
+    );
   }
 
   // Rastro de pôsteres oficiais: nasce de um stack no canto quando o mouse passa por ele
   async function setup_cursor_poster(section) {
     if (!section || window.matchMedia("(pointer: coarse)").matches) return;
 
-    let results = [];
-    try {
-      const response = await entertainment_api.finished_this_year({
-        year: new Date().getFullYear(),
-        pageSize: 10,
-      });
-      results = Array.isArray(response?.results) ? response.results : [];
-    } catch {
-      return;
-    }
+    const response = await phrase_posters_request;
+    const results = Array.isArray(response?.results) ? response.results : [];
 
     // A tela pode ter saído durante o fetch: não anexa em DOM descartado
     if (!section.isConnected) return;
@@ -402,6 +542,7 @@ export async function render_login_page() {
         stack.appendChild(img);
       });
     section.appendChild(stack);
+    draw_phrase_arrow();
 
     // Fora do stack o rastro segue o mouse; voltar ao canto remonta a pilha e pausa
     stack.addEventListener("pointerenter", (event) => {
@@ -474,10 +615,9 @@ export async function render_login_page() {
     return Math.min(Math.max(ratio, REVEAL_BOUNDS.min), REVEAL_BOUNDS.max);
   }
 
-  // Monta a timeline pausada do texto e mostra a dica do mouse
+  // Monta a timeline pausada do texto; no mobile já roda até o fim
   function setup_interlude_reveal(section) {
     const text = document.getElementById("login-interlude-text");
-    const hint = document.getElementById("login-interlude-mouse-hint");
     if (!section || !text) return;
 
     const words = text.querySelectorAll("[data-reveal-word]");
@@ -497,7 +637,6 @@ export async function render_login_page() {
 
     // Mobile (pointer coarse): revela sozinho; o toque seguinte troca de tela
     if (window.matchMedia("(pointer: coarse)").matches && words.length) {
-      if (hint) hint.textContent = "Swipe up to continue.";
       interlude_reveal.target = 1;
       gsap.to(timeline, {
         progress: 1,
@@ -508,13 +647,6 @@ export async function render_login_page() {
         },
       });
     }
-
-    // A dica entra depois que o texto começa a aparecer, sem disputar atenção
-    gsap.fromTo(
-      hint,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 0.6, delay: 0.35, ease: "power2.out" }
-    );
   }
 
   // Cada gesto de scroll avança o texto; só no fim libera a próxima seção
@@ -553,10 +685,11 @@ export async function render_login_page() {
     });
   }
 
-  // Tela intermediária entre a frase inicial e a escolha de acesso; texto provisório
+  // Tela intermediária entre o loader e a tela de frase; texto provisório
   const show_interlude_view = (animate = true) => {
+    stop_phrase_arrow();
     current_view = "interlude";
-    const interlude_lines = ["I love to code.", "I love movies.", "So mixed both"];
+    const interlude_lines = ["I love coding.", "I love movies.", "So I brought them together."];
     const interlude_text = interlude_lines
       .map((line) =>
         line
@@ -566,10 +699,19 @@ export async function render_login_page() {
       )
       .join("<br />");
 
+    // Faixa com todas as frases do array, duplicada para o loop sem corte
+    const phrases_html = RANDOM_PHRASES.map(
+      (item) =>
+        `${escape_html(item.quote)} — <span class="text-zinc-500">${escape_html(item.movie)}</span>`
+    ).join('<span class="mx-10 text-zinc-600">•</span>');
+
     app.innerHTML = `
-      <section id="login-interlude-screen" class="relative min-h-screen flex flex-col items-center justify-center gap-6 p-8 text-center bg-[#cd5d5d]">
-        <p id="login-interlude-text" class="max-w-xl text-lg md:text-2xl text-white">${interlude_text}</p>
-        <p id="login-interlude-mouse-hint" class="absolute bottom-4 right-4 text-sm text-white/70">Move the mouse and see what happens.</p>
+      <section id="login-interlude-screen" class="relative min-h-screen flex flex-col items-center justify-center gap-6 overflow-hidden p-8 text-center bg-[#f6d784]">
+        <p id="login-interlude-text" class="max-w-xl text-lg lg:text-5xl text-white">${interlude_text}</p>
+        <div id="login-phrase-track" class="absolute bottom-6 left-0 flex w-max whitespace-nowrap text-lg md:text-2xl text-zinc-300 bg-[#0a0a0a] pt-4 pb-4">
+          <p id="login-loader-phrase" class="pr-16">${phrases_html}</p>
+          <p aria-hidden="true" class="pr-16">${phrases_html}</p>
+        </div>
       </section>
     `;
     if (animate) {
@@ -581,19 +723,8 @@ export async function render_login_page() {
         { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", clearProps: "transform" }
       );
     }
+    start_phrase_marquee();
     setup_interlude_reveal(document.getElementById("login-interlude-screen"));
-  };
-
-  // Última tela da sequência: escolha de acesso com entrada animada do card
-  const show_choice_view = () => {
-    current_view = "choice";
-    render_choice();
-    // Entrada do card de escolha: sobe com fade para dar continuidade ao fluxo
-    gsap.fromTo(
-      ".login__page--container",
-      { opacity: 0, y: 24 },
-      { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }
-    );
   };
 
   // Troca de tela com fade para cima; sem elemento encontrado, renderiza direto
@@ -618,8 +749,8 @@ export async function render_login_page() {
   };
 
   // Avança a sequência; no interlúdio, revela o texto antes de trocar de tela
-  const transition_to_choice = (scroll_delta = 0) => {
-    if (transitioning || !is_login_route()) return;
+  const transition_forward = (scroll_delta = 0) => {
+    if (transitioning || !is_home_route()) return;
     if (current_view === "loader") {
       if (!phrase_ready) return;
       fade_to_view(document.getElementById("login-loader"), () => show_interlude_view());
@@ -636,24 +767,19 @@ export async function render_login_page() {
     }
     if (current_view === "phrase") {
       if (!phrase_ready) return;
-      fade_to_view(document.getElementById("login-phrase-screen"), show_choice_view);
+      // Fim da sequência: entra como visitante (somente leitura) e abre a listagem
+      fade_to_view(document.getElementById("login-phrase-screen"), handle_guest_login);
     }
   };
 
   // Volta a sequência; no interlúdio, inverte a revelação em vez de sair dele
-  const transition_to_phrase = (scroll_delta = 0) => {
-    if (transitioning || !is_login_route()) return;
+  const transition_backward = (scroll_delta = 0) => {
+    if (transitioning || !is_home_route()) return;
     if (current_view === "interlude") {
       // Com texto visível, o scroll para cima inverte a revelação em vez de trocar de tela
       if (interlude_reveal && interlude_reveal.target > 0) {
         reverse_interlude_reveal(scroll_delta);
       }
-      return;
-    }
-    if (current_view === "choice") {
-      // Não volta para frase enquanto formulário de responsável está aberto
-      if (document.getElementById("login-form")) return;
-      fade_to_view(document.querySelector(".login__page--container"), () => show_phrase_view());
       return;
     }
     if (current_view === "phrase") {
@@ -663,50 +789,52 @@ export async function render_login_page() {
 
   // Scroll: micro-deltas são ruído de trackpad e não trocam de tela
   const on_wheel_intent = (event) => {
-    if (!is_login_route()) return cleanup_login_scroll_listeners();
+    if (!is_home_route()) return cleanup_login_scroll_listeners();
     if (Math.abs(event.deltaY) < 8) return;
-    if (event.deltaY > 0) transition_to_choice(event.deltaY);
-    if (event.deltaY < 0) transition_to_phrase(event.deltaY);
+    if (event.deltaY > 0) transition_forward(event.deltaY);
+    if (event.deltaY < 0) transition_backward(event.deltaY);
   };
 
   // Guarda o início do swipe para medir direção e distância no fim dele
   const on_touch_start = (event) => {
-    if (!is_login_route()) return cleanup_login_scroll_listeners();
+    if (!is_home_route()) return cleanup_login_scroll_listeners();
     touch_start_y = event.touches?.[0]?.clientY ?? 0;
   };
 
   // Swipe vertical troca de tela acima do limiar; sem delta, o reveal usa o fallback
   const on_touch_end = (event) => {
-    if (!is_login_route()) return cleanup_login_scroll_listeners();
+    if (!is_home_route()) return cleanup_login_scroll_listeners();
     const end_y = event.changedTouches?.[0]?.clientY ?? touch_start_y;
     const delta = touch_start_y - end_y;
     if (Math.abs(delta) < 30) return;
-    if (delta > 0) transition_to_choice();
-    if (delta < 0) transition_to_phrase();
+    if (delta > 0) transition_forward();
+    if (delta < 0) transition_backward();
   };
 
   // Teclas de avanço/retrocesso replicam o scroll para navegação por teclado
   const on_key_intent = (event) => {
-    if (!is_login_route()) return cleanup_login_scroll_listeners();
-    if (["ArrowDown", "PageDown", " ", "Enter"].includes(event.key)) transition_to_choice();
-    if (["ArrowUp", "PageUp"].includes(event.key)) transition_to_phrase();
+    if (!is_home_route()) return cleanup_login_scroll_listeners();
+    if (["ArrowDown", "PageDown", " ", "Enter"].includes(event.key)) transition_forward();
+    if (["ArrowUp", "PageUp"].includes(event.key)) transition_backward();
   };
 
-  // Remove os listeners atuais ao sair de /login ou ao renderizar o login de novo
+  // Remove os listeners atuais ao sair da tela principal ou ao renderizá-la de novo
   const remove_login_scroll_listeners = () => {
     window.removeEventListener("wheel", on_wheel_intent);
     window.removeEventListener("touchstart", on_touch_start);
     window.removeEventListener("touchend", on_touch_end);
     window.removeEventListener("keydown", on_key_intent);
     window.removeEventListener("hashchange", on_login_route_change);
+    window.removeEventListener("resize", draw_phrase_arrow);
+    stop_phrase_arrow();
     if (active_login_scroll_cleanup === remove_login_scroll_listeners) {
       active_login_scroll_cleanup = null;
     }
   };
 
-  // Ao sair de #/login, encerra os listeners que só fazem sentido aqui
+  // Ao sair de #/ ou #/home, encerra os listeners que só fazem sentido aqui
   const on_login_route_change = () => {
-    if (!is_login_route()) remove_login_scroll_listeners();
+    if (!is_home_route()) remove_login_scroll_listeners();
   };
 
   cleanup_login_scroll_listeners();
@@ -718,6 +846,13 @@ export async function render_login_page() {
   active_login_scroll_cleanup = remove_login_scroll_listeners;
 
   app.innerHTML = render_login_loader();
+
+  // Dispara as requests da tela de frase (stats + pôsteres do ano) durante o loader
+  phrase_stats_request = entertainment_api.stats().catch(() => null);
+  phrase_posters_request = entertainment_api.finished_this_year({
+    year: new Date().getFullYear(),
+    pageSize: 10,
+  }).catch(() => null);
 
   const spinner = document.getElementById("login-loader-spinner");
 
@@ -742,7 +877,7 @@ export async function render_login_page() {
         spinner.remove();
         phrase_ready = true;
         current_view = "loader";
-        transition_to_choice();
+        transition_forward();
       },
     });
   } else {
@@ -750,9 +885,9 @@ export async function render_login_page() {
   }
 }
 
-// Visitante: sessão somente leitura, sem token, direto para a lista
+// Fim da sequência da tela principal: sem sessão vira visitante e abre a lista
 export function handle_guest_login() {
-  start_guest_session();
+  if (!is_logged_in() && !is_guest()) start_guest_session();
   window.location.hash = "/list";
 }
 
