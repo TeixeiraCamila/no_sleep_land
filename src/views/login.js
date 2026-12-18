@@ -12,6 +12,7 @@ export function render_login(logged_in, mode = "choice") {
     `;
   }
 
+  // Modo escolha: visitante entra sem token; responsável vai ao formulário
   if (mode === "choice") {
     return `
       <div class="login__page min-h-screen flex items-center p-8 justify-center">
@@ -26,14 +27,7 @@ export function render_login(logged_in, mode = "choice") {
     `;
   }
 
-  const login_phrases = [
-    "Alguns títulos merecem voltar para a tela.",
-    "O próximo favorito pode já estar na sua lista.",
-    "Histórias boas ficam esperando o horário certo.",
-    "Nem toda maratona começa com pressa.",
-  ];
-  const phrase = login_phrases[Math.floor(Math.random() * login_phrases.length)];
-
+  // Modo formulário: só email + código; o backend decide se confere
   return `
     <div class="login__page min-h-screen flex items-center p-8 justify-center">
       <div class="login__page--container w-full max-w-md p-8 border border-zinc-700">

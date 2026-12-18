@@ -78,7 +78,6 @@ função show_interlude_view(animate = verdadeiro)
   fim se
 
   setup_interlude_reveal(document.getElementById("login-interlude-screen"))
-  setup_cursor_poster(document.getElementById("login-interlude-screen"))
 fim
 ```
 
@@ -167,7 +166,7 @@ função assíncrona setup_cursor_poster(section)
   TRAIL_DISTANCE ← 56
   MAX_TRAIL ← 14
   active ← novo Map()
-  last_x ← nulo; last_y ← nulo
+  last_x ← nulo; last_y ← nulo; following_cursor ← falso; stack_suppressed ← falso
 
   função spawn_poster(x, y)
     poster ← div "pointer-events-none fixed left-0 top-0 z-20 w-24 md:w-32"
@@ -203,14 +202,36 @@ função assíncrona setup_cursor_poster(section)
     last_y ← last_y + delta_y * ((steps * TRAIL_DISTANCE) / distance)
   fim
 
+  stack ← div "#login-phrase-poster-stack" (absolute bottom-24 right-6, aspect 2/3)
+  até 4 pôsteres aleatórios empilhados com rotações [-8, 5, -2, 0] (object-cover)
+  section.appendChild(stack)
+
+  stack.addEventListener("pointerenter", event =>
+    se following_cursor então
+      // Voltou ao canto: remonta a pilha, pausa o rastro e trava a reativação até sair
+      following_cursor ← falso; stack_suppressed ← verdadeiro
+      gsap.to(stack, { opacity: 1, scale: 1, overwrite: "auto" }); retorne fim se
+    se stack_suppressed então retorne fim se
+    following_cursor ← verdadeiro
+    gsap.to(stack, { opacity: 0, scale: 0.9, overwrite: "auto" })
+    last_x ← event.clientX; last_y ← event.clientY; spawn_poster(last_x, last_y))
+  stack.addEventListener("pointerleave", () => { stack_suppressed ← falso })
+
   section.addEventListener("pointermove", event =>
+    se following_cursor = falso então retorne fim se
     se last_x = nulo então last_x ← event.clientX; last_y ← event.clientY; spawn_poster(last_x, last_y)
     senão leave_trail(event.clientX, event.clientY) fim se)
   section.addEventListener("pointerleave", () => { last_x ← nulo; last_y ← nulo })
 fim
 ```
 
-## 6. Frase: `show_phrase_view(animate)` e `start_phrase_marquee()`
+O rastro só nasce depois que o mouse passa pelo stack no canto (canto inferior direito,
+acima do marquee): até lá os pôsteres ficam parados empilhados. Ativado, segue o mouse
+pela tela toda; ao voltar ao canto, a pilha reaparece e o rastro pausa — só reativa
+quando o mouse sai do stack e passa por ele de novo (`stack_suppressed` evita o
+liga/desliga enquanto o ponteiro está parado sobre a pilha recém-montada).
+
+## 6. Frase: `show_phrase_view(animate)`, `start_phrase_marquee()` e `setup_phrase_stats()`
 
 ```portugol
 função show_phrase_view(animate = verdadeiro)
@@ -226,9 +247,11 @@ função show_phrase_view(animate = verdadeiro)
   se animate então
     gsap.fromTo("#login-phrase-screen",
       { opacity: 0, y: -24 },
-      { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" })
+      { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", clearProps: "transform" })
   fim se
   start_phrase_marquee()
+  setup_cursor_poster(document.getElementById("login-phrase-screen"))
+  setup_phrase_stats()
 fim
 
 função start_phrase_marquee()
@@ -237,6 +260,19 @@ função start_phrase_marquee()
   gsap.fromTo(track,
     { xPercent: 0 },
     { xPercent: -50, duration: 40, ease: "none", repeat: -1 })
+fim
+
+função assíncrona setup_phrase_stats()
+  container ← document.getElementById("login-phrase-stats")
+  se container = nulo então retorne fim se
+  tente: se phrase_stats = nulo então phrase_stats ← entertainment_api.stats()
+  se falhar então retorne fim se              // rede: tela fica só com o marquee
+  se container não conectado ou current_view ≠ "phrase" então retorne fim se
+  itens ← Titles (totalItems), Completed (statusCounts.Done),
+          Finished in {ano} (statsByYear do ano corrente), Average rating (averageRating ★)
+          // cada um só entra quando > 0 / com nota; cache em phrase_stats na página
+  container.innerHTML ← itens.map(item => valor grande + label uppercase)
+  gsap.fromTo(container, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6 })
 fim
 ```
 
@@ -399,6 +435,6 @@ render_login_page()
   → transition_to_choice()       // automático ao fim do fade
   → show_interlude_view()        // entrada + setup_interlude_reveal
   → advance/reverse_interlude_reveal(scroll_delta)
-  → show_phrase_view()           // entrada + start_phrase_marquee + setup_cursor_poster
+  → show_phrase_view()           // entrada + start_phrase_marquee + setup_cursor_poster + setup_phrase_stats
   → show_choice_view()           // .login__page--container sobe com fade
 ```

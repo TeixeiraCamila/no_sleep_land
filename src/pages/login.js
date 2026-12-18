@@ -11,12 +11,7 @@ import {
 import { render_login } from "../views/login.js";
 import { escape_html } from "../utils/html.js";
 
-const LOGIN_PHRASES = [
-  "Hi, my name is Enigt.",
-  "Hi, this is ENIGT speaking.",
-  "Are you ready to start?",
-];
-
+// Citações do marquee da tela de frase (fala + filme de origem)
 const RANDOM_PHRASES = [
   {
     movie: "Spirited Away",
@@ -40,17 +35,8 @@ const RANDOM_PHRASES = [
   }
 ];
 
-// Escolhe frase aleatória para o loader; conteúdo provisório, trocado depois
-function get_random_login_phrase() {
-  return LOGIN_PHRASES[Math.floor(Math.random() * LOGIN_PHRASES.length)];
-}
-
-function get_random_phrase() {
-  return RANDOM_PHRASES[Math.floor(Math.random() * RANDOM_PHRASES.length)];
-}
-
-
 // Revela itens com nota 5 estrelas ao passar cursor/foco na frase do login
+// Hoje sem efeito: a view do formulário não renderiza os ids aguardados abaixo
 function setup_five_star_reveal() {
   const reveal = document.getElementById("login-star-reveal");
   const items_container = document.getElementById("login-star-items");
@@ -60,16 +46,19 @@ function setup_five_star_reveal() {
   let loaded = false;
   let loading = false;
 
+  // Expande a área dos itens: grid 0fr→1fr anima a altura sem medir pixels
   const show_items = () => {
     items_container.classList.remove("grid-rows-[0fr]", "opacity-0");
     items_container.classList.add("grid-rows-[1fr]", "opacity-100");
   };
 
+  // Recolhe a área ao perder hover/foco, voltando ao estado só-formulário
   const hide_items = () => {
     items_container.classList.add("grid-rows-[0fr]", "opacity-0");
     items_container.classList.remove("grid-rows-[1fr]", "opacity-100");
   };
 
+  // Desenha os chips dos itens 5 estrelas (ou o estado vazio deles)
   const render_items = (items) => {
     if (!items.length) {
       items_inner.innerHTML = '<span class="text-[#b8c4ae]">Nenhum item com 5 estrelas ainda.</span>';
@@ -84,6 +73,7 @@ function setup_five_star_reveal() {
       .join("");
   };
 
+  // Carrega a lista uma única vez: repetir hover não refaz o fetch
   const load_items = async () => {
     if (loaded || loading) return;
     loading = true;
@@ -128,6 +118,7 @@ function render_login_loader() {
   `;
 }
 
+// Limpeza da instância atual dos listeners globais (null fora da sequência)
 let active_login_scroll_cleanup = null;
 
 // Encerra os listeners globais do login para não vazarem para outras rotas
@@ -135,17 +126,20 @@ function cleanup_login_scroll_listeners() {
   active_login_scroll_cleanup?.();
 }
 
+// Sequência do login deslogado: loader → interlúdio → frase → escolha de acesso
 export async function render_login_page() {
   const app = document.getElementById("app");
   if (!app) return;
   cleanup_login_scroll_listeners();
 
+  // Escolha visitante/responsável e os cliques de cada opção
   const render_choice = () => {
     app.innerHTML = render_login(false, "choice");
     document.getElementById("login-guest")?.addEventListener("click", handle_guest_login);
     document.getElementById("login-admin")?.addEventListener("click", render_admin_form);
   };
 
+  // Formulário do responsável: o backend valida e devolve o token da sessão
   const render_admin_form = () => {
     app.innerHTML = render_login(false, "admin");
     document.getElementById("login-back")?.addEventListener("click", render_choice);
@@ -156,6 +150,7 @@ export async function render_login_page() {
     const submit_btn = document.getElementById("login-submit");
     if (!form) return;
 
+    // Erro aparece no formulário, sem trocar de tela nem perder o digitado
     const show_error = (message) => {
       if (error_el) {
         error_el.textContent = message;
@@ -216,11 +211,14 @@ export async function render_login_page() {
     return;
   }
 
+  // Estado da sequência animada: tela atual e travas de transição/reveal
   let current_view = "loader";
   let phrase_ready = false;
   let transitioning = false;
   let touch_start_y = 0;
   let interlude_reveal = null;
+  // Cache dos /stats exibidos sobre o marquee (voltar à tela não refaz o fetch)
+  let phrase_stats = null;
 
   // Scroll/toque/teclado do login só valem enquanto a rota atual é /login
   const is_login_route = () => {
@@ -228,6 +226,7 @@ export async function render_login_page() {
     return route === "login";
   };
 
+  // Tela de frase: marquee no rodapé, números da coleção e rastro de pôsteres
   const show_phrase_view = (animate = true) => {
     current_view = "phrase";
     // Faixa com todas as frases do array, duplicada para o loop sem corte
@@ -237,6 +236,7 @@ export async function render_login_page() {
     ).join('<span class="mx-10 text-zinc-600">•</span>');
     app.innerHTML = `
       <section id="login-phrase-screen" class="relative min-h-screen overflow-hidden bg-[#0a0a0a]">
+        <div id="login-phrase-stats" class="pointer-events-none absolute inset-0 flex flex-wrap items-center justify-center content-center gap-8 px-6 pb-20 text-center md:gap-14"></div>
         <div id="login-phrase-track" class="absolute bottom-6 left-0 flex w-max whitespace-nowrap text-lg md:text-2xl text-zinc-300">
           <p id="login-loader-phrase" class="pr-16">${phrases_html}</p>
           <p aria-hidden="true" class="pr-16">${phrases_html}</p>
@@ -254,6 +254,7 @@ export async function render_login_page() {
     }
     start_phrase_marquee();
     setup_cursor_poster(document.getElementById("login-phrase-screen"));
+    setup_phrase_stats();
   };
 
   // Faz a faixa de frases correr da direita para a esquerda em loop
@@ -267,7 +268,45 @@ export async function render_login_page() {
     );
   }
 
-  // Rastro de pôsteres oficiais: a cada trecho percorrido nasce um poster que desvanece
+  // Números da coleção do /stats sobre a tela da frase; falha de rede fica silenciosa
+  async function setup_phrase_stats() {
+    const container = document.getElementById("login-phrase-stats");
+    if (!container) return;
+
+    try {
+      if (!phrase_stats) phrase_stats = await entertainment_api.stats();
+    } catch {
+      return;
+    }
+
+    const stats = phrase_stats;
+    // A tela pode ter saído durante o fetch: não escreve em DOM descartado
+    if (!container.isConnected || current_view !== "phrase" || !stats) return;
+
+    const current_year = String(new Date().getFullYear());
+    const finished_this_year = (stats.statsByYear || []).find((entry) => String(entry.year) === current_year)?.count || 0;
+
+    const stats_items = [];
+    if (stats.totalItems > 0) stats_items.push({ value: stats.totalItems, label: "Titles" });
+    if (stats.statusCounts?.Done > 0) stats_items.push({ value: stats.statusCounts.Done, label: "Completed" });
+    if (finished_this_year > 0) stats_items.push({ value: finished_this_year, label: `Finished in ${current_year}` });
+    if (stats.itemsWithRating > 0) stats_items.push({ value: `${stats.averageRating} ★`, label: "Average rating" });
+    if (!stats_items.length) return;
+
+    container.innerHTML = stats_items
+      .map(
+        (item) => `
+      <div>
+        <p class="text-3xl md:text-5xl font-semibold text-white">${escape_html(String(item.value))}</p>
+        <p class="mt-1 text-[11px] md:text-xs uppercase tracking-widest text-zinc-500">${escape_html(item.label)}</p>
+      </div>`
+      )
+      .join("");
+    // Entrada suave dos números, sem competir com o marquee em movimento
+    gsap.fromTo(container, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
+  }
+
+  // Rastro de pôsteres oficiais: nasce de um stack no canto quando o mouse passa por ele
   async function setup_cursor_poster(section) {
     if (!section || window.matchMedia("(pointer: coarse)").matches) return;
 
@@ -293,7 +332,10 @@ export async function render_login_page() {
     const active = new Map();
     let last_x = null;
     let last_y = null;
+    let following_cursor = false;
+    let stack_suppressed = false;
 
+    // Nasce um pôster do rastro na posição do cursor, com rotação aleatória
     const spawn_poster = (x, y) => {
       // Wrapper guarda posição e rotação; a imagem interna recebe só opacidade/escala
       const poster = document.createElement("div");
@@ -342,6 +384,52 @@ export async function render_login_page() {
       active.set(poster, timeline);
     };
 
+    // Stack no canto: pôsteres empilhados e girados; passar o mouse por ele liga o rastro
+    const stack = document.createElement("div");
+    stack.id = "login-phrase-poster-stack";
+    stack.className = "absolute bottom-24 right-6 aspect-[2/3] w-24 cursor-pointer md:w-32";
+    stack.setAttribute("aria-hidden", "true");
+    const stack_rotations = [-8, 5, -2, 0];
+    [...posters]
+      .sort(() => Math.random() - 0.5)
+      .slice(0, stack_rotations.length)
+      .forEach((item, index) => {
+        const img = document.createElement("img");
+        img.src = item.oficialPoster;
+        img.alt = "";
+        img.className = "absolute inset-0 h-full w-full object-cover shadow-lg";
+        img.style.transform = `rotate(${stack_rotations[index]}deg)`;
+        stack.appendChild(img);
+      });
+    section.appendChild(stack);
+
+    // Fora do stack o rastro segue o mouse; voltar ao canto remonta a pilha e pausa
+    stack.addEventListener("pointerenter", (event) => {
+      if (following_cursor) {
+        following_cursor = false;
+        stack_suppressed = true;
+        gsap.to(stack, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out", overwrite: "auto" });
+        return;
+      }
+      if (stack_suppressed) return;
+      following_cursor = true;
+      gsap.to(stack, {
+        opacity: 0,
+        scale: 0.9,
+        duration: 0.3,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
+      last_x = event.clientX;
+      last_y = event.clientY;
+      spawn_poster(last_x, last_y);
+    });
+
+    // Sair do stack destrava a reativação na próxima passagem por ele
+    stack.addEventListener("pointerleave", () => {
+      stack_suppressed = false;
+    });
+
     // Preenche o trecho percorrido para o rastro não abrir buracos em movimento rápido
     const leave_trail = (x, y) => {
       const delta_x = x - last_x;
@@ -357,7 +445,9 @@ export async function render_login_page() {
       last_y += delta_y * ((steps * TRAIL_DISTANCE) / distance);
     };
 
+    // O rastro só segue o mouse depois que o stack foi tocado
     section.addEventListener("pointermove", (event) => {
+      if (!following_cursor) return;
       if (last_x === null) {
         last_x = event.clientX;
         last_y = event.clientY;
@@ -367,6 +457,7 @@ export async function render_login_page() {
       leave_trail(event.clientX, event.clientY);
     });
 
+    // Sem cursor na seção, zera a origem para não ligar dois pontos distantes
     section.addEventListener("pointerleave", () => {
       last_x = null;
       last_y = null;
@@ -418,6 +509,7 @@ export async function render_login_page() {
       });
     }
 
+    // A dica entra depois que o texto começa a aparecer, sem disputar atenção
     gsap.fromTo(
       hint,
       { opacity: 0, y: 12 },
@@ -492,6 +584,7 @@ export async function render_login_page() {
     setup_interlude_reveal(document.getElementById("login-interlude-screen"));
   };
 
+  // Última tela da sequência: escolha de acesso com entrada animada do card
   const show_choice_view = () => {
     current_view = "choice";
     render_choice();
@@ -524,6 +617,7 @@ export async function render_login_page() {
     });
   };
 
+  // Avança a sequência; no interlúdio, revela o texto antes de trocar de tela
   const transition_to_choice = (scroll_delta = 0) => {
     if (transitioning || !is_login_route()) return;
     if (current_view === "loader") {
@@ -546,6 +640,7 @@ export async function render_login_page() {
     }
   };
 
+  // Volta a sequência; no interlúdio, inverte a revelação em vez de sair dele
   const transition_to_phrase = (scroll_delta = 0) => {
     if (transitioning || !is_login_route()) return;
     if (current_view === "interlude") {
@@ -566,6 +661,7 @@ export async function render_login_page() {
     }
   };
 
+  // Scroll: micro-deltas são ruído de trackpad e não trocam de tela
   const on_wheel_intent = (event) => {
     if (!is_login_route()) return cleanup_login_scroll_listeners();
     if (Math.abs(event.deltaY) < 8) return;
@@ -573,11 +669,13 @@ export async function render_login_page() {
     if (event.deltaY < 0) transition_to_phrase(event.deltaY);
   };
 
+  // Guarda o início do swipe para medir direção e distância no fim dele
   const on_touch_start = (event) => {
     if (!is_login_route()) return cleanup_login_scroll_listeners();
     touch_start_y = event.touches?.[0]?.clientY ?? 0;
   };
 
+  // Swipe vertical troca de tela acima do limiar; sem delta, o reveal usa o fallback
   const on_touch_end = (event) => {
     if (!is_login_route()) return cleanup_login_scroll_listeners();
     const end_y = event.changedTouches?.[0]?.clientY ?? touch_start_y;
@@ -587,6 +685,7 @@ export async function render_login_page() {
     if (delta < 0) transition_to_phrase();
   };
 
+  // Teclas de avanço/retrocesso replicam o scroll para navegação por teclado
   const on_key_intent = (event) => {
     if (!is_login_route()) return cleanup_login_scroll_listeners();
     if (["ArrowDown", "PageDown", " ", "Enter"].includes(event.key)) transition_to_choice();
@@ -605,6 +704,7 @@ export async function render_login_page() {
     }
   };
 
+  // Ao sair de #/login, encerra os listeners que só fazem sentido aqui
   const on_login_route_change = () => {
     if (!is_login_route()) remove_login_scroll_listeners();
   };
@@ -630,6 +730,7 @@ export async function render_login_page() {
       repeat: -1,
       transformOrigin: "50% 50%",
     });
+    // O fade de saída espera o atraso para o giro inicial ser percebido
     gsap.to(spinner, {
       opacity: 0,
       duration: 0.35,
@@ -649,6 +750,7 @@ export async function render_login_page() {
   }
 }
 
+// Visitante: sessão somente leitura, sem token, direto para a lista
 export function handle_guest_login() {
   start_guest_session();
   window.location.hash = "/list";

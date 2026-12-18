@@ -18,6 +18,7 @@ const session = {
   guest: localStorage.getItem(LS_GUEST) === "true",
 };
 
+// localStorage guarda JSON como texto: ausente ou corrompido vira null
 function read_json(key) {
   try {
     return JSON.parse(localStorage.getItem(key));
@@ -162,6 +163,11 @@ export const entertainment_api = {
     );
   },
 
+  // Estatísticas agregadas da coleção (sem ano = globais)
+  stats: async () => {
+    return request("/api/entertainment/stats");
+  },
+
   // Busca item individual por ID
   get: async (id) => {
     return request(`/api/entertainment/${id}`);
@@ -205,10 +211,12 @@ export function is_logged_in() {
   return Boolean(session.token);
 }
 
+// Visitante é quem entrou sem token: leitura liberada, escrita não
 export function is_guest() {
   return session.guest && !session.token;
 }
 
+// Autorizado a ver o app: responsável logado ou visitante
 export function is_authorized() {
   return is_logged_in() || is_guest();
 }

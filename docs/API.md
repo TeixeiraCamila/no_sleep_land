@@ -21,6 +21,7 @@ Autenticação:
 | GET | `/api/entertainment?pageSize&startCursor&search&status&studios&tags` | 🔓 | Lista (`pageSize: 24`), Ghibli (`studios=Ghibli`, `pageSize: 100`) |
 | GET | `/api/entertainment/all` | 🔓 | Kanban (`pages/status.js`), noCover, Watch Next (filtra `Plan to watch` no front) |
 | GET | `/api/entertainment/finished-this-year?year&pageSize` | 🔓 | Tela intermediária do login: capa aleatória do ano seguindo o cursor (`pages/login.js`) |
+| GET | `/api/entertainment/stats` | 🔓 | Números da tela da frase no login: titles, completed, finished in year, average rating (`pages/login.js`) |
 | GET | `/api/entertainment/options` | 🔓 | Form e Kanban (opções de Status/Type/…) |
 | GET | `/api/entertainment/:id` | 🔓 | Detalhe e edição |
 | POST | `/api/entertainment` | 🔒 | Criar item (`pages/form.js`) |
