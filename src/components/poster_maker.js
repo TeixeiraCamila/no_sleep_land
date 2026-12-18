@@ -214,6 +214,7 @@ export function init_poster_tool(on_upload, on_details) {
 
   const toast_el = tool.querySelector("#poster-tool-toast");
   let toast_timeout = null;
+  // Aviso temporário da ferramenta; aviso novo renova o timer do anterior
   const show_toast = (message) => {
     if (!toast_el) return;
     toast_el.textContent = message;
@@ -309,6 +310,7 @@ export function init_poster_tool(on_upload, on_details) {
   let search_timeout = null;
   let all_results = [];
 
+  // Consulta a OMDB com debounce e popula o select de títulos
   function search_movies() {
     if (!env.OMDB_API_KEY) {
       show_toast("Chave OMDB não configurada (.env)");
@@ -382,6 +384,7 @@ export function init_poster_tool(on_upload, on_details) {
     if (this.value) fetch_movie_details(this.value);
   });
 
+  // Detalhes do título escolhido preenchem os campos do preview
   async function fetch_movie_details(imdb_id) {
     try {
       const response = await fetch(
@@ -443,6 +446,7 @@ export function init_poster_tool(on_upload, on_details) {
     img.src = url;
   }
 
+  // html2canvas vem de CDN e pode não ter carregado quando o clique acontece
   function is_html2canvas_ready() {
     return typeof html2canvas === "function";
   }

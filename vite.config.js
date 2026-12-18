@@ -1,3 +1,4 @@
+// Vite: plugin Tailwind, alias @/ para src/ e porta fixa do servidor de dev
 import { defineConfig } from 'vite'
 import { fileURLToPath } from 'url'
 import path from 'path'

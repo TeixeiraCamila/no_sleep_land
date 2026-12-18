@@ -125,6 +125,7 @@ function init_poster(show_toast, logged_in) {
   let search_timeout = null;
   let all_results = [];
 
+  // Consulta a OMDB com debounce e popula o select de títulos
   function search_movies() {
     // Busca no OMDB restrita a usuários logados
     if (!logged_in) {
@@ -205,6 +206,7 @@ function init_poster(show_toast, logged_in) {
     if (this.value) fetch_movie_details(this.value);
   });
 
+  // Detalhes do título escolhido preenchem os campos do formulário
   async function fetch_movie_details(imdb_id) {
     try {
       const response = await fetch(
@@ -263,6 +265,7 @@ function init_poster(show_toast, logged_in) {
     img.src = url;
   }
 
+  // html2canvas vem de CDN e pode não ter carregado quando o clique acontece
   function is_html2canvas_ready() {
     return typeof html2canvas === "function";
   }
@@ -389,6 +392,7 @@ export function render_poster_page() {
 
   const toast = document.getElementById("toast");
   let toast_timeout = null;
+  // Aviso temporário da página; aviso novo renova o timer do anterior
   const show_toast = (message) => {
     if (!toast) return;
     toast.textContent = message;

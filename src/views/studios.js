@@ -1,6 +1,7 @@
 // View da página Studios (Kanban agrupado por Studios/Streaming + filtro Todos/Streaming)
 import { render_kanban, render_kanban_items } from "../components/kanban.js";
 
+// Shell da página Studios sobre o Kanban genérico
 export function render_studios(logged_in) {
   return render_kanban(logged_in, "studios");
 }
@@ -17,6 +18,7 @@ function filter_button(value, label, active_filter) {
   `;
 }
 
+// Filtro Todos/Streaming + colunas de estúdio, com estado vazio por modo
 export function render_studios_items(items, studio_options, active_filter = "streaming") {
   const filters_html = `
     <div class="studio-filters flex flex-wrap gap-2 mb-4">

@@ -45,6 +45,7 @@ function studio_columns(items, catalog, streaming_only = false) {
   return [...ordered, ...extras];
 }
 
+// Carrega itens + catálogo e monta o Kanban com filtro Todos/Streaming
 export async function render_studios_page() {
   const app = document.getElementById("app");
   if (!app) return;

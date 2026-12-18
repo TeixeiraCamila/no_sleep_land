@@ -3,6 +3,7 @@ import { entertainment_api, is_logged_in, options_api } from "../services/api.js
 import { render_ghibli, render_ghibli_items } from "../views/ghibli.js";
 import { register_search_adapter, filter_by_name } from "../utils/sidebar-search.js";
 
+// Busca Ghibli + opções de status em paralelo e liga a busca da sidebar
 export async function render_ghibli_page() {
   const app = document.getElementById("app");
   if (!app) return;

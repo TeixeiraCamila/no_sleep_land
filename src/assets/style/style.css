@@ -18,6 +18,7 @@ body {
   font-family: "Inconsolata", ui-monospace, monospace;
 }
 
+/* Moldura da tela: impede o layout com sidebar de gerar rolagem horizontal */
 .content-container {
   position: relative;
   min-height: 100vh;
@@ -25,6 +26,7 @@ body {
   overflow-x: hidden;
 }
 
+/* Conteúdo principal sobre o fundo em grade; desliza ao abrir a sidebar */
 .main-content {
   position: absolute;
   top: 0;
@@ -74,6 +76,7 @@ body {
 .list_item {
   background: #0a0a0a;
 }
+/* Cores por status do design system: fundo da coluna e texto dos itens */
 .done-itens {
   color: #abcf85;
 }
@@ -98,10 +101,12 @@ body {
 .watching-itens {
   color: #97b4b2;
 }
+/* Desloca o conteúdo quando a sidebar abre (par de .sidebar.visible) */
 .main-moved {
   transform: translate3d(-250px, 100px, 0)
 }
 
+/* Botão de abrir/fechar a sidebar, fixo no canto superior direito */
 .btn-toggle {
   /* position: absolute; */
   position: fixed;
@@ -119,6 +124,7 @@ body {
   color: #f5f2ed;
 }
 
+/* Sidebar direita fixa, invisível até receber .visible */
 .sidebar {
   position: fixed;
   top: 0;
@@ -135,6 +141,7 @@ body {
   opacity: 1;
 }
 
+/* Item de navegação da sidebar; o hover só clareia, sem deslocar */
 .sidebar-btn {
   width: 100%;
   padding: 0.75rem 1rem;
@@ -152,10 +159,12 @@ body {
   color: #f5f2ed;
 }
 
+/* Esconde loading e containers que as pages revelam após o fetch */
 .hidden {
   display: none !important;
 }
 
+/* Sugestões do autocomplete do formulário, flutuando sobre o conteúdo */
 .autocomplete-dropdown {
   position: absolute;
   z-index: 50;
@@ -165,6 +174,7 @@ body {
   overflow-y: auto;
 }
 
+/* Linha de sugestão; o hover marca a escolha sob o cursor */
 .autocomplete-option {
   padding: 0.5rem;
   cursor: pointer;
@@ -175,6 +185,7 @@ body {
   background: #27272a;
 }
 
+/* Chip do valor já selecionado dentro do campo */
 .autocomplete-tag {
   display: inline-flex;
   align-items: center;
@@ -185,6 +196,7 @@ body {
   color: #f5f2ed;
 }
 
+/* "×" que remove o chip selecionado */
 .autocomplete-remove {
   color: #a1a1aa;
   cursor: pointer;
@@ -198,7 +210,7 @@ body {
   color: #f87171;
 }
 
-/* Scrool */
+/* Scrollbar */
 /* Largura da barra */
 ::-webkit-scrollbar {
   width: 10px;
@@ -223,13 +235,14 @@ body {
   cursor: pointer;
 }
 
-/*LOGIN PAGE*/
+/* Login (escolha/formulário): arte decorativa ao fundo, card acima dela */
 .login__page {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
 }
 
+/* Arte do fundo do login; decorativa, atrás do card de acesso */
 .login__page::after {
   content: "";
   position: absolute;
@@ -241,6 +254,7 @@ body {
   height: 100%;
 }
 
+/* Card de acesso: superfície opaca acima da arte de fundo */
 .login__page--container {
   background-color: #0a0a0a;
   z-index: 10;
@@ -252,6 +266,7 @@ body {
   color: #0a0a0a;
 }
 
+/* Grifo de busca segue a mesma cor da seleção de texto */
 mark {
   background: #c9ddf5;
   color: #0a0a0a;

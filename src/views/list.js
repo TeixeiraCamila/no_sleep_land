@@ -4,6 +4,7 @@ import { render_main } from "./content.js";
 import { render_item_card } from "../components/itemCard.js";
 import { escape_html } from "../utils/html.js";
 
+// Shell da listagem; busca e filtros são montados pela page no container
 export function render_list(
   logged_in,
   search_term = "",
@@ -16,6 +17,7 @@ export function render_list(
   return main_html
 }
 
+// Grid de cards com estado vazio e "Carregar mais" quando há próxima página
 export function render_list_items(items, pagination) {
   if (items.length === 0) {
     return '<div class="list__empty col-span-full text-center py-8 text-zinc-500">Nenhum entretenimento encontrado.</div>';

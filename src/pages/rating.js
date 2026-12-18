@@ -8,6 +8,7 @@ import {
   filter_by_name,
 } from "../utils/sidebar-search.js";
 
+// Carrega a coleção, mantém só Done e monta o Kanban agrupado por nota
 export async function render_rating_page() {
   const app = document.getElementById("app");
   if (!app) return;

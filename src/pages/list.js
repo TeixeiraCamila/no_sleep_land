@@ -12,6 +12,7 @@ import { register_action } from "../actions.js";
 import { setup_debounced_search } from "../utils/search.js";
 import { DEBOUNCE_SEARCH } from "../constants.js";
 
+// Lista mesclando a busca corrente do estado aos parâmetros de cada chamada
 async function fetch_items(params) {
   return entertainment_api.list({
     search: state.params.search || undefined,

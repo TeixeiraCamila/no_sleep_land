@@ -6,6 +6,7 @@ export function render_rating(logged_in) {
   return render_kanban(logged_in, "rating");
 }
 
+// Itens concluídos agrupados pelas colunas de nota do catálogo
 export function render_rating_items(items, rating_options) {
   return render_kanban_items(items, rating_options, { group_field: "rating" });
 }

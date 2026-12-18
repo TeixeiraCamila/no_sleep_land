@@ -6,10 +6,12 @@ import { DEBOUNCE_SIDEBAR } from "../constants.js";
 
 const adapters = {};
 
+// A page registra aqui como a busca da sidebar se comporta na sua rota
 export function register_search_adapter(route, adapter) {
   adapters[route] = adapter;
 }
 
+// Filtro local por nome, usado pelas páginas que registram adapter
 export function filter_by_name(items, term) {
   const t = term.trim().toLowerCase();
   if (!t) return items;
@@ -18,6 +20,7 @@ export function filter_by_name(items, term) {
   );
 }
 
+// Listener único da sidebar: adapter da rota ou busca server-side em /list
 export function setup_sidebar_search() {
   const input = document.getElementById("sidebar-search-input");
   if (!input) return;

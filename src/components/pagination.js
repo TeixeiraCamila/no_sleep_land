@@ -2,9 +2,11 @@
 // Dependências: state global para itens/pagination, função fetch, callback de render
 import { state } from "../store.js";
 
+// Fábrica do "Carregar mais": anexa a próxima página ao estado e re-renderiza
 export function create_paginated_loader(fetch_fn, render_fn, container_id) {
   const container = document.getElementById(container_id);
 
+  // Busca a próxima página pelo cursor; ignora clique carregando ou no fim
   const load_more = async (extra_params = {}) => {
     if (state.pagination.loading || !state.pagination.hasMore) return;
 

@@ -87,6 +87,7 @@ export function render_kanban_items(
   return `${type_filters}<div class="kanban__grid flex gap-4 overflow-x-auto">${content}</div>`;
 }
 
+// Card da coluna do Kanban: o clique abre o detalhe do item
 export function render_kanban_card(item, { show_rating = true } = {}) {
   const episodes_display =
     item.episodesSeen != null || item.episodes != null

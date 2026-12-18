@@ -51,6 +51,7 @@ const route_map = {
 
 // Inicializa o router: escuta mudanças na hash e renderiza a página
 export async function init_router() {
+  // Aplica os guards de sessão, resolve a rota e renderiza a página dela
   const handle_hash_change = async () => {
     // Extrai partes da URL hash (ex: /detail/abc123 → ["detail", "abc123"])
     const hash = window.location.hash.slice(1) || "/";

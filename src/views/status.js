@@ -3,6 +3,7 @@
 import { render_kanban, render_kanban_items } from "../components/kanban.js";
 import { escape_html } from "../utils/html.js";
 
+// Shell do Kanban com a barra de filtros por Type fora do container
 export function render_status(
   logged_in,
   type_options = [],
@@ -41,6 +42,7 @@ export function render_status(
   );
 }
 
+// Itens já filtrados pela page, em todas as colunas de status
 export function render_status_items(items, status_options) {
   // Renderiza Kanban com itens já filtrados (por Type) e todas as colunas de Status
   return render_kanban_items(items, status_options, { show_rating: true });

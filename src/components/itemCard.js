@@ -2,6 +2,7 @@
 // Dependências: html.js (escape, capa), date.js (formatação), episodes.js
 import { escape_html, render_cover_image } from "../utils/html.js";
 
+// Card da listagem: capa + badge de status; on_click customiza a navegação
 export function render_item_card(item, { show_status = true, show_date = true, show_type = true, on_click } = {}) {
 
   const cover_html = render_cover_image(item);
