@@ -119,7 +119,14 @@ export function render_form(options, existing_data, is_editing) {
       <main class="main-content p-8">
         <button id="btn-toggle-sidebar" class="btn-toggle p-2 bg-zinc-800 text-zinc-400 hover:bg-zinc-600 mb-4">☰</button>
         <div class="max-w-4xl mx-auto">
-          <h1 class="text-3xl font-bold mb-6">${is_editing ? "Edit" : "New"}</h1>
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <h1 class="text-3xl font-bold">${is_editing ? "Edit" : "New"}</h1>
+            ${
+              is_editing
+                ? `<button type="submit" form="form" class="cursor-pointer px-6 py-2 border border-[#F5F2ED] hover:bg-[#F5F2ED] hover:text-black transition-all">Save</button>`
+                : ""
+            }
+          </div>
           <form id="form"
                 x-data='${alpine_data}'
                 x-init="if (type === 'Filme') { episodes = '1'; if (!editing) episodesSeen = '0' }; $watch('type', val => { if (val === 'Filme') { episodes = '1'; if (!editing) episodesSeen = '0' } })"
