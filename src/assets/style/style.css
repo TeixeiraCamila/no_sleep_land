@@ -35,7 +35,7 @@ body {
   width: 100%;
   height: fit-content;
   min-height: 100vh;
-  --color: #80808086;
+  --color: #f6d8841f;
   background-color: #0a0a0a;
   background-image:
     linear-gradient(
@@ -62,7 +62,7 @@ body {
       transparent 77%,
       transparent
     );
-  background-size: 55px 55px;
+  background-size: 33px 55px;
   z-index: 10;
   transition: transform 0.3s ease;
 }
